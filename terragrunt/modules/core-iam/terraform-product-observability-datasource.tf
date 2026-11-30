@@ -20,6 +20,7 @@ data "aws_iam_policy_document" "terraform_product_observability" {
       "logs:AssociateKmsKey",
       "logs:Create*",
       "logs:Delete*",
+      "logs:DescribeMetricFilters",
       "logs:List*",
       "logs:Put*",
       "logs:TagResource",
