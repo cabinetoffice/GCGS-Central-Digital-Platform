@@ -14,7 +14,7 @@ module "cluster_fts" {
   enabled_cloudwatch_logs_exports = local.fts_log_exports
   family                          = var.aurora_mysql_family
   instance_count                  = local.fts_instance_count
-  instance_type                   = var.aurora_mysql_instance_type
+  instance_type                   = coalesce(var.aurora_mysql_instance_type_fts, var.aurora_mysql_instance_type)
   monitoring_interval             = 30
   monitoring_role_arn             = var.role_rds_cloudwatch_arn
   performance_insights_enabled    = true

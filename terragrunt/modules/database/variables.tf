@@ -9,9 +9,15 @@ variable "aurora_mysql_family" {
 }
 
 variable "aurora_mysql_instance_type" {
-  description = "FTS RDS instance type"
+  description = "Aurora MySQL instance type (used for MySQL clusters unless overridden)"
   type        = string
   default     = "db.r5.large"
+}
+
+variable "aurora_mysql_instance_type_fts" {
+  description = "FTS Aurora MySQL instance type override (defaults to aurora_mysql_instance_type when null)"
+  type        = string
+  default     = null
 }
 
 variable "aurora_postgres_engine_version" {
