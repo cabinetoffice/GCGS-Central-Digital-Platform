@@ -6,6 +6,7 @@ module "ecs_service_fts_app" {
     merge(
       local.fts_dotnet_fts_app,
       {
+        clamav_enabled                        = var.fts_clamav_enabled
         cpu                                   = var.service_configs.fts_app.cpu
         dynamic_contracting_authority_enabled = local.dynamic_contracting_authority_enabled
         image                                 = local.ecr_urls[var.service_configs.fts_app.name]
