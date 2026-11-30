@@ -1,3 +1,6 @@
+# Shared by SIRSI's av-scanner-app and FTS's fts-app. The task definition raises the image's
+# default 25M file limit (MAX_FILE_SIZE) and 100M scan limit (MAX_SCAN_SIZE) to 150M, because
+# fts-app accepts uploads up to 100 MB and rejects any upload clamav-rest refuses (HTTP 413).
 module "clamav_rest" {
   source = "../ecs-service"
 

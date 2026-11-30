@@ -1,6 +1,7 @@
-# fts-app fails closed when it cannot get a verdict from its clamd sidecar (unreachable, timeout,
-# clamd error): every such upload is rejected and ClamAvFileScanner logs an error containing
-# "Rejecting upload (fail-closed)". Detected viruses are counted separately, below.
+# fts-app fails closed when it cannot get a verdict from the clamav-rest tools service
+# (unreachable, timeout, file over its size limit, error reply): every such upload is rejected and
+# the scanner logs an error containing "Rejecting upload (fail-closed)". Detected viruses are
+# counted separately, below.
 resource "aws_cloudwatch_log_metric_filter" "fts_clamav_scan_failed" {
   count = var.fts_clamav_enabled ? 1 : 0
 
@@ -33,7 +34,7 @@ resource "aws_cloudwatch_metric_alarm" "fts_clamav_scan_failed" {
   treat_missing_data  = "notBreaching"
 }
 
-# clamd returned a FOUND verdict: the upload was rejected and never stored, and ClamAvFileScanner
+# ClamAV returned a FOUND verdict: the upload was rejected and never stored, and the scanner
 # logs a warning containing "ClamAV detected malware" with the file name and signature. Nothing
 # needs cleaning up, but someone uploaded malware, so look at the log line to see who and what.
 resource "aws_cloudwatch_log_metric_filter" "fts_clamav_malware_detected" {

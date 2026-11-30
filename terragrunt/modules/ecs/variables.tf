@@ -161,7 +161,7 @@ variable "environment" {
 }
 
 variable "fts_clamav_enabled" {
-  description = "When true, fts-app runs a clamd sidecar and scans uploaded files with it (ClamAv__Enabled)"
+  description = "When true, fts-app scans uploaded files with the shared clamav-rest tools service (ClamAv__Enabled)"
   type        = bool
   default     = false
 }
