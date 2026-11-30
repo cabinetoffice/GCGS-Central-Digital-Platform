@@ -10,6 +10,8 @@ locals {
 
   fts_notice_publish_internal_key_arn = aws_secretsmanager_secret.fts_notice_publish_internal_key.arn
 
+  fts_notice_api_internal_key_arn = aws_secretsmanager_secret.fts_notice_api_internal_key.arn
+
   fts_db_address = local.use_rds_proxy_fts_effective ? var.db_fts_proxy_endpoint : var.db_fts_cluster_address
 
   fts_site_domains = {
@@ -108,6 +110,9 @@ locals {
       var.environment,
       ""
     )
+    notice_info_dotnet_web_api_enabled    = contains(["development"], var.environment) # @TODO FC-2762 Widen once the submission info port is out of the development phase
+    notice_info_dotnet_web_api_key        = local.fts_notice_api_internal_key_arn
+    notice_info_dotnet_web_api_url        = local.use_internal_service_urls ? local.internal_service_urls[var.service_configs.fts_notice_api.name] : local.public_service_urls[var.service_configs.fts_notice_api.name]
     notice_publish_dotnet_enabled         = contains(["development"], var.environment) # @TODO FC-1840 Remove once the notice publish api port / migration is out of the development phase
     notice_publish_dotnet_forms           = contains(["development"], var.environment) ? "UK1,UK2,UK3,UK4,UK5,UK6,UK7,UK9,UK10,UK11,UK12,UK13,UK14,UK15,UK16,UK17" : ""
     notice_publish_dotnet_queue_url       = var.queue_fts_notice_publish_dotnet_url
@@ -197,6 +202,19 @@ locals {
       db_pg_port          = 5432
       db_pg_username      = local.db_find_a_tender_username
       opensearch_endpoint = "https://${var.opensearch_endpoint}"
+    }
+  )
+
+  fts_dotnet_notice_api = merge(
+    local.fts_dotnet_common,
+    {
+      db_address       = local.fts_db_address
+      db_name          = var.db_fts_cluster_name
+      db_password      = local.db_fts_password
+      db_port          = 3306
+      db_username      = local.db_fts_username
+      internal_api_key = local.fts_notice_api_internal_key_arn
+      site_url         = "https://${local.fts_site_domains[var.environment]}"
     }
   )
 
