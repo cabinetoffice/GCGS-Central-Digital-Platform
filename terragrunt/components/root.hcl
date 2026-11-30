@@ -202,6 +202,7 @@ locals {
       mysql_aurora_engine_version = "5.7.mysql_aurora.2.12.5"
       mysql_aurora_family         = "aurora-mysql5.7"
       mysql_aurora_instance_type  = "db.r5.8xlarge"
+      mysql_aurora_instance_type_fts = "db.r5.12xlarge"
       import_data_disk_enabled    = false
       name                        = "production"
       onelogin_logout_notification_urls = [
@@ -239,6 +240,7 @@ locals {
   aurora_mysql_engine_version         = try(local.environments[local.environment].mysql_aurora_engine_version, "8.0.mysql_aurora.3.07.1")
   aurora_mysql_family                 = try(local.environments[local.environment].mysql_aurora_family, "aurora-mysql8.0")
   aurora_mysql_instance_type          = try(local.environments[local.environment].mysql_aurora_instance_type, local.aurora_postgres_instance_type)
+  aurora_mysql_instance_type_fts      = try(local.environments[local.environment].mysql_aurora_instance_type_fts, local.aurora_mysql_instance_type)
   import_data_disk_enabled            = try(local.environments[local.environment].import_data_disk_enabled, false)
   aurora_postgres_instance_type       = try(local.environments[local.environment].postgres_aurora_instance_type, null)
   aurora_postgres_instance_type_ev    = try(local.environments[local.environment].postgres_aurora_instance_type_ev, local.aurora_postgres_instance_type)
