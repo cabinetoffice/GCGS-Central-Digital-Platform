@@ -211,6 +211,7 @@ locals {
     "/favicon.ico",
     "/help*",
     "/images/*",
+    "/info/*",
     "/js/*",
     "/notices/*",
     "/one-login/*",
