@@ -110,7 +110,7 @@ locals {
       var.environment,
       ""
     )
-    notice_info_dotnet_web_api_enabled    = contains(["development"], var.environment) # @TODO FC-2762 Widen once the submission info port is out of the development phase
+    notice_info_dotnet_web_api_enabled    = var.service_configs.fts_notice_api.desired_count > 0 # Follows the fts_notice_api task count in root.hcl, so PHP never calls a service with no tasks
     notice_info_dotnet_web_api_key        = local.fts_notice_api_internal_key_arn
     notice_info_dotnet_web_api_url        = local.use_internal_service_urls ? local.internal_service_urls[var.service_configs.fts_notice_api.name] : local.public_service_urls[var.service_configs.fts_notice_api.name]
     notice_publish_dotnet_enabled         = contains(["development"], var.environment) # @TODO FC-1840 Remove once the notice publish api port / migration is out of the development phase
