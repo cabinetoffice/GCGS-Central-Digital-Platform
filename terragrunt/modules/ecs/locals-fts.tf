@@ -95,10 +95,10 @@ locals {
     notice_api_dotnet_url               = local.use_internal_service_urls ? local.internal_service_urls[var.service_configs.fts_notice_api_dotnet.name] : local.public_service_urls[var.service_configs.fts_notice_api_dotnet.name]
     notice_edit_rebuild_by_default = lookup(
       {
-        development = "UK1,UK2,UK3"
-        staging     = "UK1,UK2,UK3"
+        development = "UK1,UK2,UK3,UK6"
+        staging     = "UK1,UK2,UK3,UK6"
         integration = "UK1,UK2,UK3"
-        production  = "UK1,UK2,UK3"
+        production  = "UK1,UK2,UK3,UK6"
       },
       var.environment,
       ""
@@ -108,7 +108,7 @@ locals {
         development = "UK1,UK2,UK3,UK4,UK5,UK6,UK7,UK9,UK10,UK11,UK12,UK13,UK14,UK15,UK16,UK17"
         staging     = "UK1,UK2,UK3,UK4,UK5,UK6,UK7,UK9,UK10,UK16,UK17"
         integration = "UK1,UK2,UK3,UK6"
-        production  = "UK1,UK2,UK3"
+        production  = "UK1,UK2,UK3,UK6"
       },
       var.environment,
       ""
