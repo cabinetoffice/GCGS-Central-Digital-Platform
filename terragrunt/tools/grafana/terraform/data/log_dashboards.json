@@ -135,11 +135,11 @@
     "title": "Migrations (FTS)",
     "type": "single"
   },
-  "fts-notice-api": {
+  "fts-notice-api-dotnet": {
     "all_expression": "fields @timestamp, @@m as Message, @@l as level, Version, RequestPath, RequestId, ConnectionId, EventId, @@tr as TR, @@sp as SP, @@t as T, @message  \n| sort @timestamp desc",
     "error_expression": "fields @timestamp, @@m as Message, @@l as level, Version, RequestPath, RequestId, ConnectionId, EventId, @@tr as TR, @@sp as SP, @@t as T, @message  \n| filter level = \"Error\" \n| sort @timestamp desc \n| limit 5",
-    "log_group_name": "/ecs/fts-notice-api",
-    "title": "FTS Notice API",
+    "log_group_name": "/ecs/fts-notice-api-dotnet",
+    "title": "FTS Notice API (.NET)",
     "type": "multi",
     "warning_expression": "fields @timestamp, @@m as Message, @@l as level, Version, RequestPath, RequestId, ConnectionId, EventId, @@tr as TR, @@sp as SP, @@t as T, @message  \n| filter level = \"Warning\" \n| sort @timestamp desc \n| limit 5"
   },

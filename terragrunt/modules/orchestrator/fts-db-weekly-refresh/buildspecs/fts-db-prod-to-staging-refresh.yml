@@ -624,7 +624,7 @@ phases:
             fts-search-api \
             fts-search-indexer \
             fts-user-api \
-            fts-notice-api \
+            fts-notice-api-dotnet \
             fts-notice-publish-worker-dotnet \
             fts-ocds-exporter
           do

@@ -306,7 +306,7 @@ locals {
     fts_app                              = { desired_count = 2 }
     fts_healthcheck                      = { desired_count = local.environment == "production" ? 0 : 1 }
     fts_migrations                       = { desired_count = 1 }
-    fts_notice_api                       = { desired_count = local.environment == "development" ? 1 : 0 }
+    fts_notice_api_dotnet                = { desired_count = local.environment == "development" ? 1 : 0 }
     fts_findtender_migrations            = { cpu = 256, memory = 512 }
     fts_job_scheduler                    = { desired_count = 1 }
     fts_scheduler                        = { desired_count = 1, cpu = 4096, memory = local.environment == "production" ? 16384 : 8192 }
@@ -376,7 +376,7 @@ locals {
     fts_healthcheck                      = { cluster = "sirsi-php", type = "web-service",  name = "fts-healthcheck", listener_priority = 312 }
     fts_migrations                       = { cluster = "sirsi-php", type = "db-migration", name = "fts-migrations" }
     fts_findtender_migrations            = { cluster = "fts",       type = "db-migration", name = "fts-findtender-migrations" }
-    fts_notice_api                       = { cluster = "fts",       type = "service",      name = "fts-notice-api", listener_priority = 213 }
+    fts_notice_api_dotnet                = { cluster = "fts",       type = "service",      name = "fts-notice-api-dotnet", listener_priority = 213 }
     fts_notice_publish_worker            = { cluster = "sirsi-php", type = "service",      name = "fts-notice-publish-worker" }
     fts_notice_publish_worker_dotnet     = { cluster = "fts",       type = "service",      name = "fts-notice-publish-worker-dotnet" }
     fts_notice_render_worker             = { cluster = "sirsi-php", type = "service",      name = "fts-notice-render-worker" }

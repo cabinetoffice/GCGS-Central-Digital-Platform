@@ -10,7 +10,7 @@ locals {
 
   fts_notice_publish_internal_key_arn = aws_secretsmanager_secret.fts_notice_publish_internal_key.arn
 
-  fts_notice_api_internal_key_arn = aws_secretsmanager_secret.fts_notice_api_internal_key.arn
+  fts_notice_api_dotnet_internal_key_arn = aws_secretsmanager_secret.fts_notice_api_dotnet_internal_key.arn
 
   fts_db_address = local.use_rds_proxy_fts_effective ? var.db_fts_proxy_endpoint : var.db_fts_cluster_address
 
@@ -90,6 +90,9 @@ locals {
     modernised_landing_page             = true
     summarised_search_enabled           = true
     pa23_enabled                        = true
+    notice_api_dotnet_enabled           = var.service_configs.fts_notice_api_dotnet.desired_count > 0 # Follows the fts_notice_api_dotnet task count in root.hcl, so PHP never calls a service with no tasks
+    notice_api_dotnet_key               = local.fts_notice_api_dotnet_internal_key_arn
+    notice_api_dotnet_url               = local.use_internal_service_urls ? local.internal_service_urls[var.service_configs.fts_notice_api_dotnet.name] : local.public_service_urls[var.service_configs.fts_notice_api_dotnet.name]
     notice_edit_rebuild_by_default = lookup(
       {
         development = "UK1,UK2,UK3"
@@ -110,9 +113,6 @@ locals {
       var.environment,
       ""
     )
-    notice_info_dotnet_web_api_enabled    = var.service_configs.fts_notice_api.desired_count > 0 # Follows the fts_notice_api task count in root.hcl, so PHP never calls a service with no tasks
-    notice_info_dotnet_web_api_key        = local.fts_notice_api_internal_key_arn
-    notice_info_dotnet_web_api_url        = local.use_internal_service_urls ? local.internal_service_urls[var.service_configs.fts_notice_api.name] : local.public_service_urls[var.service_configs.fts_notice_api.name]
     notice_publish_dotnet_enabled         = contains(["development"], var.environment) # @TODO FC-1840 Remove once the notice publish api port / migration is out of the development phase
     notice_publish_dotnet_forms           = contains(["development"], var.environment) ? "UK1,UK2,UK3,UK4,UK5,UK6,UK7,UK9,UK10,UK11,UK12,UK13,UK14,UK15,UK16,UK17" : ""
     notice_publish_dotnet_queue_url       = var.queue_fts_notice_publish_dotnet_url
@@ -213,7 +213,7 @@ locals {
       db_password      = local.db_fts_password
       db_port          = 3306
       db_username      = local.db_fts_username
-      internal_api_key = local.fts_notice_api_internal_key_arn
+      internal_api_key = local.fts_notice_api_dotnet_internal_key_arn
       site_url         = "https://${local.fts_site_domains[var.environment]}"
     }
   )
