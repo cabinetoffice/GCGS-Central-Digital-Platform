@@ -10,6 +10,8 @@ locals {
 
   fts_notice_publish_internal_key_arn = aws_secretsmanager_secret.fts_notice_publish_internal_key.arn
 
+  fts_notice_api_dotnet_internal_key_arn = aws_secretsmanager_secret.fts_notice_api_dotnet_internal_key.arn
+
   fts_db_address = local.use_rds_proxy_fts_effective ? var.db_fts_proxy_endpoint : var.db_fts_cluster_address
 
   fts_site_domains = {
@@ -88,6 +90,9 @@ locals {
     modernised_landing_page             = true
     summarised_search_enabled           = true
     pa23_enabled                        = true
+    notice_api_dotnet_enabled           = var.service_configs.fts_notice_api_dotnet.desired_count > 0 # Follows the fts_notice_api_dotnet task count in root.hcl, so PHP never calls a service with no tasks
+    notice_api_dotnet_key               = local.fts_notice_api_dotnet_internal_key_arn
+    notice_api_dotnet_url               = local.use_internal_service_urls ? local.internal_service_urls[var.service_configs.fts_notice_api_dotnet.name] : local.public_service_urls[var.service_configs.fts_notice_api_dotnet.name]
     notice_edit_rebuild_by_default = lookup(
       {
         development = "UK1,UK2,UK3"
@@ -197,6 +202,19 @@ locals {
       db_pg_port          = 5432
       db_pg_username      = local.db_find_a_tender_username
       opensearch_endpoint = "https://${var.opensearch_endpoint}"
+    }
+  )
+
+  fts_dotnet_notice_api = merge(
+    local.fts_dotnet_common,
+    {
+      db_address       = local.fts_db_address
+      db_name          = var.db_fts_cluster_name
+      db_password      = local.db_fts_password
+      db_port          = 3306
+      db_username      = local.db_fts_username
+      internal_api_key = local.fts_notice_api_dotnet_internal_key_arn
+      site_url         = "https://${local.fts_site_domains[var.environment]}"
     }
   )
 
