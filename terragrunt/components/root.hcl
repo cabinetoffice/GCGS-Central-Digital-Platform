@@ -89,6 +89,7 @@ locals {
       canary_schedule_expression  = "rate(30 minutes)"
       cfs_extra_domains           = ["www-preview.contractsfinder.service.gov.uk"]
       fts_apply_master_password   = false
+      fts_clamav_enabled          = true
       fts_extra_domains           = ["www-staging.find-tender.service.gov.uk"]
       fts_restore_from_snapshot   = false
       fts_snapshot_identifier     = null
@@ -139,6 +140,7 @@ locals {
       canary_schedule_expression  = "rate(30 minutes)"
       cfs_extra_domains           = ["www-integration.contractsfinder.service.gov.uk"]
       fts_apply_master_password   = false
+      fts_clamav_enabled          = false
       fts_extra_domains           = ["www-tpp.find-tender.service.gov.uk"]
       fts_restore_from_snapshot   = false
       fts_snapshot_identifier     = null
@@ -192,6 +194,7 @@ locals {
       canary_schedule_expression  = "rate(15 minutes)"
       cfs_extra_domains           = ["www.contractsfinder.service.gov.uk"]
       fts_apply_master_password   = false
+      fts_clamav_enabled          = false
       fts_extra_domains           = ["www.find-tender.service.gov.uk", "find-tender.service.gov.uk"]
       fts_restore_from_snapshot   = false
       fts_snapshot_identifier     = null
