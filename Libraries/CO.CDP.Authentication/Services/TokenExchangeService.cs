@@ -71,13 +71,23 @@ internal sealed class TokenExchangeService : ITokenExchangeService
             _timeProvider.GetUtcNow());
     }
 
+    /// <summary>
+    /// Revokes the refresh token at the Authority's /revocation endpoint.
+    /// </summary>
+    /// <remarks>
+    /// token_type_hint is REQUIRED here, not an optimisation. The Authority switches on it and
+    /// answers 400 "Unsupported token type" for anything other than refresh_token — an absent
+    /// hint included — so this call failed on every use before the hint was sent, and
+    /// EnsureSuccessStatusCode turned that into an exception out of what is normally a logout.
+    /// </remarks>
     public async Task RevokeRefreshTokenAsync(string refreshToken, CancellationToken cancellationToken = default)
     {
         var httpClient = _httpClientFactory.CreateClient(HttpClientName);
 
         var requestBody = new Dictionary<string, string>
         {
-            { "token", refreshToken }
+            { "token", refreshToken },
+            { "token_type_hint", "refresh_token" }
         };
 
         var response = await httpClient.PostAsync(
