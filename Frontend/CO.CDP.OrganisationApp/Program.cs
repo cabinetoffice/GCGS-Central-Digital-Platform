@@ -223,6 +223,13 @@ builder.Services.AddTransient<IOrganisationClient, OrganisationClient>(
     sc => new OrganisationClient(organisationServiceUrl,
         sc.GetRequiredService<IHttpClientFactory>().CreateClient(OrganisationHttpClientName)));
 
+// AppRegistryClient reuses the same HTTP client (OrganisationHttpClientName) since the
+// ApplicationRegistry endpoints (/api/...) live on the same OrganisationService base URL,
+// backed entirely by MongoDB via the ApplicationRegistry persistence layer.
+builder.Services.AddTransient<IAppRegistryClient, AppRegistryClient>(
+    sc => new AppRegistryClient(organisationServiceUrl,
+        sc.GetRequiredService<IHttpClientFactory>().CreateClient(OrganisationHttpClientName)));
+
 var dataSharingServiceUrl = builder.Configuration.GetValue<string>("DataSharingService")
             ?? throw new Exception("Missing configuration key: DataSharingService.");
 builder.Services.AddHttpClient(DataSharingHttpClientName)
@@ -289,7 +296,7 @@ builder.Services.AddAuthentication(options =>
     options.Scope.Add(StandardScopes.Email);
     options.SaveTokens = true;
     options.GetClaimsFromUserInfoEndpoint = true;
-    options.UsePkce = false;
+    options.UsePkce = true; // OAuth 2.1 §4.1.1 — PKCE required for all auth code flows
     options.EventsType = typeof(OidcEvents);
     options.ClaimActions.MapAll();
 
