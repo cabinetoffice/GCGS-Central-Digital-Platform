@@ -172,7 +172,7 @@ public class MongoApplicationRepository : IApplicationRepository
         var options = new UpdateOptions
         {
             ArrayFilters = [new BsonDocumentArrayFilterDefinition<global::MongoDB.Bson.BsonDocument>(
-                global::MongoDB.Bson.BsonDocument.Parse($"{{\"perm.id\": \"{permission.Id}\"}}"))]
+                global::MongoDB.Bson.BsonDocument.Parse($"{{\"perm._id\": \"{permission.Id}\"}}"))]
         };
 
         await _applications.UpdateOneAsync(
@@ -239,7 +239,7 @@ public class MongoApplicationRepository : IApplicationRepository
         var options = new UpdateOptions
         {
             ArrayFilters = [new BsonDocumentArrayFilterDefinition<global::MongoDB.Bson.BsonDocument>(
-                global::MongoDB.Bson.BsonDocument.Parse($"{{\"r.id\": \"{role.Id}\"}}"))]
+                global::MongoDB.Bson.BsonDocument.Parse($"{{\"r._id\": \"{role.Id}\"}}"))]
         };
 
         var application = await _applications
@@ -271,7 +271,7 @@ public class MongoApplicationRepository : IApplicationRepository
         var options = new UpdateOptions
         {
             ArrayFilters = [new BsonDocumentArrayFilterDefinition<global::MongoDB.Bson.BsonDocument>(
-                global::MongoDB.Bson.BsonDocument.Parse($"{{\"r.id\": \"{roleId}\"}}"))]
+                global::MongoDB.Bson.BsonDocument.Parse($"{{\"r._id\": \"{roleId}\"}}"))]
         };
 
         var application = await _applications

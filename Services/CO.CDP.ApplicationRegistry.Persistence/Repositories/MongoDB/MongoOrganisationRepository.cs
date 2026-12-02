@@ -167,7 +167,7 @@ public class MongoOrganisationRepository : IOrganisationRepository
         var options = new UpdateOptions
         {
             ArrayFilters = [new BsonDocumentArrayFilterDefinition<global::MongoDB.Bson.BsonDocument>(
-                global::MongoDB.Bson.BsonDocument.Parse($"{{\"m.id\": \"{membership.Id}\"}}"))]
+                global::MongoDB.Bson.BsonDocument.Parse($"{{\"m._id\": \"{membership.Id}\"}}"))]
         };
 
         await _organisations.UpdateOneAsync(
