@@ -3,6 +3,7 @@ using CO.CDP.Organisation.WebApi.ApplicationRegistry.Authorization;
 using CO.CDP.ApplicationRegistry.Persistence.Entities;
 using CO.CDP.ApplicationRegistry.Persistence.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using MongoDB.Driver;
 
 namespace CO.CDP.Organisation.WebApi.ApplicationRegistry.Api;
 
@@ -33,15 +34,33 @@ public static class UserAssignmentEndpoints
             Guid orgId,
             Guid appId,
             CreateUserAssignment command,
-            IUserAssignmentRepository repo) =>
+            IUserAssignmentRepository repo,
+            IApplicationRepository applicationRepo,
+            Microsoft.AspNetCore.Http.HttpContext context) =>
         {
+            if (command.RoleIds != null && command.RoleIds.Any())
+            {
+                var appRoles = (await applicationRepo.GetRolesAsync(appId))
+                    .Select(r => r.Id)
+                    .ToHashSet();
+
+                if (command.RoleIds.Any(id => !appRoles.Contains(id)))
+                {
+                    return Results.BadRequest(new
+                    {
+                        detail = "One or more role IDs do not belong to this application."
+                    });
+                }
+            }
+
+            var callerUrn = context.User?.FindFirst("sub")?.Value ?? "system";
             var assignment = new UserApplicationAssignment
             {
                 UserPrincipalId = command.UserPrincipalId,
-                ApplicationId = appId,
-                OrganisationId = orgId,
-                AssignedBy = "system",
-                AssignedAt = DateTimeOffset.UtcNow
+                ApplicationId   = appId,
+                OrganisationId  = orgId,
+                AssignedBy      = callerUrn,
+                AssignedAt      = DateTimeOffset.UtcNow
             };
 
             if (command.RoleIds != null)
@@ -55,8 +74,18 @@ public static class UserAssignmentEndpoints
                 }
             }
 
-            var created = await repo.CreateAssignmentAsync(assignment);
-            return Results.Created($"/api/organisations/{orgId}/applications/{appId}/users/{command.UserPrincipalId}", created);
+            try
+            {
+                var created = await repo.CreateAssignmentAsync(assignment);
+                return Results.Created($"/api/organisations/{orgId}/applications/{appId}/users/{command.UserPrincipalId}", created);
+            }
+            catch (MongoWriteException ex) when (ex.WriteError.Code == 11000)
+            {
+                return Results.Conflict(new
+                {
+                    detail = $"User '{command.UserPrincipalId}' is already assigned to this application in this organisation."
+                });
+            }
         })
         .RequireAuthorization(AuthorizationPolicies.OrgAdmin)
         .WithTags("User Assignment");
@@ -66,8 +95,25 @@ public static class UserAssignmentEndpoints
             Guid appId,
             string userId,
             UpdateUserAssignment command,
-            IUserAssignmentRepository repo) =>
+            IUserAssignmentRepository repo,
+            IApplicationRepository applicationRepo) =>
         {
+            // Cross-application RoleId validation — mirrors the same guard in POST.
+            // Prevents a caller assigning roles that belong to a different application.
+            if (command.RoleIds.Any())
+            {
+                var roles    = await applicationRepo.GetRolesAsync(appId);
+                var appRoles = (roles ?? []).Select(r => r.Id).ToHashSet();
+
+                if (command.RoleIds.Any(id => !appRoles.Contains(id)))
+                {
+                    return Results.BadRequest(new
+                    {
+                        detail = "One or more role IDs do not belong to this application."
+                    });
+                }
+            }
+
             var assignment = await repo.GetAssignmentAsync(orgId, appId, userId);
             if (assignment == null) return Results.NotFound();
 
