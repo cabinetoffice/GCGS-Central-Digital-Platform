@@ -2,11 +2,12 @@
   "rules": [
     {
       "rulePriority": 1,
-      "description": "Archive images beyond the most recent ${retain_images} images",
+      "description": "Archive images not pulled in ${not_pulled_days} days",
       "selection": {
         "tagStatus": "any",
-        "countType": "imageCountMoreThan",
-        "countNumber": ${retain_images}
+        "countType": "sinceImagePulled",
+        "countUnit": "days",
+        "countNumber": ${not_pulled_days}
       },
       "action": {
         "type": "transition",
