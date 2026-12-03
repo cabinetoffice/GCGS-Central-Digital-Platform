@@ -13,7 +13,7 @@ Requirements:
     plus a role in the target (ECR) account that allows the ECR actions.
 
 Usage:
-  ecr_restore_archived_images_for_ecs.sh --region <aws-region> [--profile <profile>] [--clusters-regex <regex>] [--apply] [--max-restore <n>] [--ecr-role-name <role>]
+  ecr_restore_archived_images_for_ecs.sh --region <aws-region> [--profile <profile>] [--clusters-regex <regex>] [--apply] [--max-restore <n>] [--ecr-role-name <role>] [--wait-timeout-secs <n>]
 
 Notes:
   - Default is DRY RUN (prints what it would restore). Use --apply to perform restores.
@@ -27,6 +27,7 @@ clusters_regex=""
 apply="0"
 max_restore="0"
 ecr_role_name=""
+wait_timeout_secs="1200"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -47,6 +48,9 @@ while [[ $# -gt 0 ]]; do
       ;;
     --max-restore)
       max_restore="${2:-0}"; shift 2
+      ;;
+    --wait-timeout-secs)
+      wait_timeout_secs="${2:-1200}"; shift 2
       ;;
     -h|--help)
       usage; exit 0
@@ -82,6 +86,7 @@ echo "Region: ${region}" >&2
 if [[ -n "${profile}" ]]; then echo "Profile: ${profile}" >&2; fi
 if [[ -n "${clusters_regex}" ]]; then echo "Cluster filter regex: ${clusters_regex}" >&2; fi
 if [[ -n "${ecr_role_name}" ]]; then echo "ECR cross-account role name: ${ecr_role_name}" >&2; fi
+echo "Wait timeout (seconds): ${wait_timeout_secs}" >&2
 if [[ "${apply}" == "1" ]]; then echo "Mode: APPLY" >&2; else echo "Mode: DRY RUN" >&2; fi
 
 assume_role_for_account() {
@@ -222,6 +227,79 @@ fi
 echo "Unique ECR image references: ${target_count}" >&2
 
 restore_count="0"
+restore_failure_count="0"
+
+# Tracks restore attempts to avoid loops when chasing manifest-list dependencies.
+# Keyed by: account|region|repo|digest
+declare -A restore_seen=()
+
+describe_digest_status() {
+  local account="$1"
+  local img_region="$2"
+  local repo="$3"
+  local digest="$4"
+
+  local err_file out status out_digest
+  err_file="${tmpdir}/ecr.describe.err.$RANDOM"
+  if out="$(aws_ecr "${account}" ecr describe-images \
+      --region "${img_region}" \
+      --registry-id "${account}" \
+      --repository-name "${repo}" \
+      --filter imageStatus=ANY \
+      --image-ids imageDigest="${digest}" \
+      --query 'imageDetails[0].[imageStatus,imageDigest]' \
+      --output text 2>"${err_file}")"; then
+    status="$(awk '{print $1}' <<<"${out}")"
+    out_digest="$(awk '{print $2}' <<<"${out}")"
+    echo "${status} ${out_digest}"
+    return 0
+  fi
+
+  if grep -q 'ImageNotFoundException' "${err_file}"; then
+    echo "MISSING"
+    return 0
+  fi
+  echo "ERROR $(tr '\n' ' ' <"${err_file}")"
+  return 0
+}
+
+wait_for_active() {
+  local account="$1"
+  local img_region="$2"
+  local repo="$3"
+  local digest="$4"
+  local timeout_secs="${5:-1200}"
+
+  local start now sleep_secs res status
+  start="$(date +%s)"
+  sleep_secs="5"
+
+  echo "INFO: waiting for ${account}/${img_region}/${repo}@${digest} to become ACTIVE (timeout ${timeout_secs}s)..." >&2
+  while true; do
+    res="$(describe_digest_status "${account}" "${img_region}" "${repo}" "${digest}")"
+    if [[ "${res}" == "MISSING" || "${res}" == ERROR* ]]; then
+      return 1
+    fi
+    status="$(awk '{print $1}' <<<"${res}")"
+    if [[ "${status}" == "ACTIVE" ]]; then
+      return 0
+    fi
+    if [[ "${status}" != "ACTIVATING" ]]; then
+      return 1
+    fi
+
+    now="$(date +%s)"
+    if (( now - start >= timeout_secs )); then
+      return 1
+    fi
+
+    sleep "${sleep_secs}"
+    if [[ "${sleep_secs}" -lt 60 ]]; then
+      sleep_secs="$((sleep_secs * 2))"
+      if [[ "${sleep_secs}" -gt 60 ]]; then sleep_secs="60"; fi
+    fi
+  done
+}
 
 describe_tag_archived_digest() {
   local account="$1"
@@ -235,6 +313,7 @@ describe_tag_archived_digest() {
       --region "${img_region}" \
       --registry-id "${account}" \
       --repository-name "${repo}" \
+      --filter imageStatus=ANY \
       --image-ids imageTag="${tag}" \
       --query 'imageDetails[0].[imageStatus,imageDigest]' \
       --output text 2>"${err_file}")"; then
@@ -265,6 +344,7 @@ describe_digest_archived_digest() {
       --region "${img_region}" \
       --registry-id "${account}" \
       --repository-name "${repo}" \
+      --filter imageStatus=ANY \
       --image-ids imageDigest="${digest}" \
       --query 'imageDetails[0].[imageStatus,imageDigest]' \
       --output text 2>"${err_file}")"; then
@@ -289,17 +369,71 @@ restore_digest() {
   local repo="$3"
   local digest="$4"
 
-  if [[ "${apply}" == "1" ]]; then
-    aws_ecr "${account}" ecr update-image-storage-class \
+  local key="${account}|${img_region}|${repo}|${digest}"
+  if [[ -n "${restore_seen[${key}]:-}" ]]; then
+    return 0
+  fi
+  restore_seen["${key}"]="1"
+
+  if [[ "${apply}" != "1" ]]; then
+    echo "DRY RUN: aws ecr update-image-storage-class --region ${img_region} --registry-id ${account} --repository-name ${repo} --image-id imageDigest=${digest} --target-storage-class STANDARD"
+    return 0
+  fi
+
+  local err_file dep dep_res dep_status dep_digest
+  err_file="${tmpdir}/ecr.restore.err.$RANDOM"
+
+  if aws_ecr "${account}" ecr update-image-storage-class \
       --region "${img_region}" \
       --registry-id "${account}" \
       --repository-name "${repo}" \
       --image-id imageDigest="${digest}" \
       --target-storage-class STANDARD \
-      --output json >/dev/null
-  else
-    echo "DRY RUN: aws ecr update-image-storage-class --region ${img_region} --registry-id ${account} --repository-name ${repo} --image-id imageDigest=${digest} --target-storage-class STANDARD"
+      --output json >/dev/null 2>"${err_file}"; then
+    return 0
   fi
+
+  # If it's already restoring, just wait it out.
+  if grep -q 'is in ACTIVATING state' "${err_file}"; then
+    wait_for_active "${account}" "${img_region}" "${repo}" "${digest}" "${wait_timeout_secs}" || true
+    return 0
+  fi
+
+  # ECR can reject restoring a manifest list/index if any referenced manifest digest is still ARCHIVED:
+  # "Image cannot be updated to STANDARD storage class when it points to an image in ARCHIVED state: sha256:..."
+  mapfile -t deps < <(grep -Eo 'sha256:[0-9a-f]{64}' "${err_file}" | sort -u)
+  for dep in "${deps[@]:-}"; do
+    if [[ -z "${dep}" || "${dep}" == "${digest}" ]]; then
+      continue
+    fi
+    dep_res="$(describe_digest_status "${account}" "${img_region}" "${repo}" "${dep}")"
+    if [[ "${dep_res}" == "MISSING" || "${dep_res}" == ERROR* ]]; then
+      continue
+    fi
+    dep_status="$(awk '{print $1}' <<<"${dep_res}")"
+    dep_digest="$(awk '{print $2}' <<<"${dep_res}")"
+
+    if [[ "${dep_status}" == "ARCHIVED" && -n "${dep_digest}" && "${dep_digest}" != "None" ]]; then
+      restore_digest "${account}" "${img_region}" "${repo}" "${dep_digest}"
+      wait_for_active "${account}" "${img_region}" "${repo}" "${dep_digest}" "${wait_timeout_secs}" || true
+    elif [[ "${dep_status}" == "ACTIVATING" ]]; then
+      wait_for_active "${account}" "${img_region}" "${repo}" "${dep}" "${wait_timeout_secs}" || true
+    fi
+  done
+
+  if aws_ecr "${account}" ecr update-image-storage-class \
+      --region "${img_region}" \
+      --registry-id "${account}" \
+      --repository-name "${repo}" \
+      --image-id imageDigest="${digest}" \
+      --target-storage-class STANDARD \
+      --output json >/dev/null 2>"${err_file}"; then
+    return 0
+  fi
+
+  echo "WARN: restore failed for ${account}/${img_region}/${repo}@${digest}: $(tr '\n' ' ' <"${err_file}")" >&2
+  restore_failure_count="$((restore_failure_count + 1))"
+  return 0
 }
 
 echo "Checking ECR image status and restoring ARCHIVED images..." >&2
@@ -318,7 +452,7 @@ while IFS= read -r group; do
       batch=("${tags[@]:i:100}")
       ids_json="${tmpdir}/imageids.$RANDOM.json"
       jq -n --arg repo "${repo}" --arg reg "${account}" --argjson ids "$(printf '%s\n' "${batch[@]}" | jq -R . | jq -s 'map({imageTag: .})')" \
-        '{registryId: $reg, repositoryName: $repo, imageIds: $ids}' > "${ids_json}"
+        '{registryId: $reg, repositoryName: $repo, filter: {imageStatus: "ANY"}, imageIds: $ids}' > "${ids_json}"
 
       resp_json="${tmpdir}/describe-images.$RANDOM.json"
       err_file="${tmpdir}/describe-images.$RANDOM.err"
@@ -361,7 +495,7 @@ while IFS= read -r group; do
       batch=("${digests[@]:i:100}")
       ids_json="${tmpdir}/imageids.$RANDOM.json"
       jq -n --arg repo "${repo}" --arg reg "${account}" --argjson ids "$(printf '%s\n' "${batch[@]}" | jq -R . | jq -s 'map({imageDigest: .})')" \
-        '{registryId: $reg, repositoryName: $repo, imageIds: $ids}' > "${ids_json}"
+        '{registryId: $reg, repositoryName: $repo, filter: {imageStatus: "ANY"}, imageIds: $ids}' > "${ids_json}"
 
       resp_json="${tmpdir}/describe-images.$RANDOM.json"
       err_file="${tmpdir}/describe-images.$RANDOM.err"
@@ -413,4 +547,4 @@ done < <(
   ' "${targets_json}"
 )
 
-echo "Done. Restore operations triggered: ${restore_count}" >&2
+echo "Done. Restore operations triggered: ${restore_count}. Failures: ${restore_failure_count}" >&2
