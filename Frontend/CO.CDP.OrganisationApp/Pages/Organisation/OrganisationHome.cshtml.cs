@@ -21,8 +21,7 @@ public class OrganisationHomeModel(
     ICookiePreferencesService cookiePreferencesService,
     IOrganisationClient organisationClient,
     IFtsUrlService ftsUrlService,
-    ILogger<OrganisationHomeModel> logger,
-    IConfiguration configuration)
+    ILogger<OrganisationHomeModel> logger)
     : PageModel
 {
     [BindProperty(SupportsGet = true)]
@@ -102,14 +101,13 @@ public class OrganisationHomeModel(
             }
         };
 
-        if (featureConfig.ApplicationRegistryEnabled
-            && ApplicationRegistryLinks.Build(configuration, Id) is { } registryUrl)
+        if (featureConfig.ApplicationRegistryEnabled)
         {
             tiles.Add(new Tile
             {
                 Title = StaticTextResource.OrganisationHome_ApplicationRegistry_Title,
                 Body = StaticTextResource.OrganisationHome_ApplicationRegistry_Body,
-                Href = registryUrl
+                Href = $"/organisation/{Id}/applications"
             });
         }
 
