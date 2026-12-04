@@ -42,6 +42,7 @@
       { "name" : "FtsPostgreSQLDatabase__Server", "value" : "${db_pg_address}:${db_pg_port}"},
       { "name" : "FtsPostgreSQLDatabase__Database", "value" : "${db_pg_name}"},
       { "name" : "SearchApiClient__BaseUrl", "value" : "${use_internal_service_urls ? internal_service_urls["fts-search-api"] : public_service_urls["fts-search-api"]}"},
+      { "name" : "SubmissionLog__GloballyEnabled", "value" : "${submission_log_globally_enabled}"},
       { "name" : "UserApiClient__BaseUrl", "value" : "${use_internal_service_urls ? internal_service_urls["fts-user-api"] : public_service_urls["fts-user-api"]}"}
     ],
     "secrets": [
