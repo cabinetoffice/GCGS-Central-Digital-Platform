@@ -92,6 +92,8 @@ locals {
     pa23_enabled                        = true
     notice_api_dotnet_enabled           = var.service_configs.fts_notice_api_dotnet.desired_count > 0 # Follows the fts_notice_api_dotnet task count in root.hcl, so PHP never calls a service with no tasks
     notice_api_dotnet_key               = local.fts_notice_api_dotnet_internal_key_arn
+    notice_api_dotnet_publication_xml_enabled = contains(["development"], var.environment)
+    notice_api_dotnet_submission_info_enabled = contains(["development"], var.environment)
     notice_api_dotnet_url               = local.use_internal_service_urls ? local.internal_service_urls[var.service_configs.fts_notice_api_dotnet.name] : local.public_service_urls[var.service_configs.fts_notice_api_dotnet.name]
     notice_edit_rebuild_by_default = lookup(
       {
