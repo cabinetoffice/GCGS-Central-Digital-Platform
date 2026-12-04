@@ -23,6 +23,7 @@ module "ecs_service_fts_app" {
         redis_primary_endpoint_address        = var.redis_primary_endpoint
         service_port                          = local.service_ports_by_service[var.service_configs.fts_app.name]
         ssm_data_protection_prefix            = local.ssm_data_protection_prefix
+        submission_log_globally_enabled       = local.submission_log_globally_enabled
         use_internal_issuer                   = local.use_internal_issuer
         use_internal_service_urls             = local.use_internal_service_urls
       }
