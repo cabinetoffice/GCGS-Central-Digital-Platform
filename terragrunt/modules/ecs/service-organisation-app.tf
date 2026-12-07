@@ -27,6 +27,8 @@ module "ecs_service_organisation_app" {
     "${path.module}/templates/task-definitions/${var.service_configs.organisation_app.name}.json.tftpl",
     {
       ai_tool_enabled                     = true
+      application_registry_enabled        = contains(["development", "integration", "staging"], var.environment) ? true : false
+      application_registry_web_url        = "https://platform.cdp.codatplat.com/application-registry"
       payments_enabled                    = true
       payments_service_base_url           = var.is_production ? "https://publish-payments.supplier-information.find-tender.service.gov.uk" : "https://aipgmgsy4v.eu-west-2.awsapprunner.com"
       aspcore_environment                 = local.aspcore_environment

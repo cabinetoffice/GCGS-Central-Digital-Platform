@@ -17,6 +17,7 @@ namespace CO.CDP.OrganisationApp.Pages.Organisation;
 [Authorize(OrgScopeRequirement.Viewer)]
 public class OrganisationHomeModel(
     IFeatureManager featureManager,
+    IConfiguration configuration,
     IExternalServiceUrlBuilder externalServiceUrlBuilder,
     ICookiePreferencesService cookiePreferencesService,
     IOrganisationClient organisationClient,

@@ -37,8 +37,16 @@ public class OrganisationHomeTest
             .AddInMemoryCollection(new Dictionary<string, string?> { ["ApplicationRegistry:WebUrl"] = "https://registry.example/application-registry" })
             .Build();
 
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                [ApplicationRegistryLinks.WebUrlKey] = "https://platform.cdp.codatplat.com/application-registry"
+            })
+            .Build();
+
         _model = new OrganisationHomeModel(
             _featureManagerMock.Object,
+            configuration,
             _externalServiceUrlBuilderMock.Object,
             _cookiePreferencesServiceMock.Object,
             _organisationClientMock.Object,
@@ -71,7 +79,7 @@ public class OrganisationHomeTest
         await _model.OnGet();
 
         _model.Tiles.Should().ContainSingle(t => t.Title == StaticTextResource.OrganisationHome_ApplicationRegistry_Title)
-            .Which.Href.Should().Be($"https://registry.example/application-registry/?cdp_organisation_id={_model.Id}");
+            .Which.Href.Should().Be($"https://platform.cdp.codatplat.com/application-registry/?cdp_organisation_id={_model.Id}");
     }
 
     [Fact]
