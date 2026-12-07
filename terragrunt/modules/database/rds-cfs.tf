@@ -11,7 +11,7 @@ module "cluster_cfs" {
   deletion_protection          = true
   engine_version               = var.aurora_mysql_engine_version
   family                       = var.aurora_mysql_family
-  instance_type                = var.aurora_mysql_instance_type
+  instance_type                = coalesce(var.aurora_mysql_instance_type_cfs, var.aurora_mysql_instance_type)
   instance_count               = local.cfs_instance_count
   monitoring_interval          = 30
   monitoring_role_arn          = var.role_rds_cloudwatch_arn

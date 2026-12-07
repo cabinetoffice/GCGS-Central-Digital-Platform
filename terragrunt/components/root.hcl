@@ -84,25 +84,27 @@ locals {
     }
 
     staging = {
-      cidr_block                  = "10.${local.cidr_b_staging}.0.0/16"
-      account_id                  = 905418042182
-      canary_schedule_expression  = "rate(30 minutes)"
-      cfs_extra_domains           = ["www-preview.contractsfinder.service.gov.uk"]
-      fts_apply_master_password   = false
-      fts_clamav_enabled          = true
-      fts_extra_domains           = ["www-staging.find-tender.service.gov.uk"]
-      fts_restore_from_snapshot   = false
-      fts_snapshot_identifier     = null
-      sirsi_restore_from_snapshot = false
-      sirsi_snapshot_identifier   = null
-      ev_restore_from_snapshot    = false
-      ev_snapshot_identifier      = null
-      name                        = "staging"
-      mail_from_domains           = []
-      mysql_aurora_engine_version = "5.7.mysql_aurora.2.12.5"
-      mysql_aurora_family         = "aurora-mysql5.7"
-      mysql_aurora_instance_type  = "db.r5.large"
-      import_data_disk_enabled    = false
+      cidr_block                     = "10.${local.cidr_b_staging}.0.0/16"
+      account_id                     = 905418042182
+      canary_schedule_expression     = "rate(30 minutes)"
+      cfs_extra_domains              = ["www-preview.contractsfinder.service.gov.uk"]
+      fts_apply_master_password      = false
+      fts_clamav_enabled             = true
+      fts_extra_domains              = ["www-staging.find-tender.service.gov.uk"]
+      fts_restore_from_snapshot      = false
+      fts_snapshot_identifier        = null
+      sirsi_restore_from_snapshot    = false
+      sirsi_snapshot_identifier      = null
+      ev_restore_from_snapshot       = false
+      ev_snapshot_identifier         = null
+      name                           = "staging"
+      mail_from_domains              = []
+      mysql_aurora_engine_version    = "5.7.mysql_aurora.2.12.5"
+      mysql_aurora_family            = "aurora-mysql5.7"
+      mysql_aurora_instance_type     = "db.r5.large"
+      mysql_aurora_instance_type_fts = "db.r5.8xlarge"
+      mysql_aurora_instance_type_cfs = "db.r5.large"
+      import_data_disk_enabled       = false
       onelogin_logout_notification_urls = [
         "https://www-staging.find-tender.service.gov.uk/auth/backchannellogout",
         "https://fts.staging.supplier-information.find-tender.service.gov.uk/auth/backchannellogout"
@@ -207,6 +209,7 @@ locals {
       mysql_aurora_family         = "aurora-mysql5.7"
       mysql_aurora_instance_type  = "db.r5.8xlarge"
       mysql_aurora_instance_type_fts = "db.r5.12xlarge"
+      mysql_aurora_instance_type_cfs = "db.r5.8xlarge"
       import_data_disk_enabled    = false
       name                        = "production"
       onelogin_logout_notification_urls = [
@@ -245,6 +248,7 @@ locals {
   aurora_mysql_family                 = try(local.environments[local.environment].mysql_aurora_family, "aurora-mysql8.0")
   aurora_mysql_instance_type          = try(local.environments[local.environment].mysql_aurora_instance_type, local.aurora_postgres_instance_type)
   aurora_mysql_instance_type_fts      = try(local.environments[local.environment].mysql_aurora_instance_type_fts, local.aurora_mysql_instance_type)
+  aurora_mysql_instance_type_cfs      = try(local.environments[local.environment].mysql_aurora_instance_type_cfs, local.aurora_mysql_instance_type)
   import_data_disk_enabled            = try(local.environments[local.environment].import_data_disk_enabled, false)
   aurora_postgres_instance_type       = try(local.environments[local.environment].postgres_aurora_instance_type, null)
   aurora_postgres_instance_type_ev    = try(local.environments[local.environment].postgres_aurora_instance_type_ev, local.aurora_postgres_instance_type)

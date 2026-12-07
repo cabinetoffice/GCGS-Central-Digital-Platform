@@ -20,6 +20,12 @@ variable "aurora_mysql_instance_type_fts" {
   default     = null
 }
 
+variable "aurora_mysql_instance_type_cfs" {
+  description = "CFS Aurora MySQL instance type override (defaults to aurora_mysql_instance_type when null)"
+  type        = string
+  default     = null
+}
+
 variable "aurora_postgres_engine_version" {
   description = "DB engine version"
   type        = string
