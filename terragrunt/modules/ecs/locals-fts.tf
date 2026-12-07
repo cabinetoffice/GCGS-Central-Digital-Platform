@@ -148,7 +148,8 @@ locals {
     srsi_organisation_lookup_endpoint     = "https://organisation.${var.public_domain}"
     srsi_tenant_lookup_endpoint           = "https://tenant.${var.public_domain}/tenant/lookup"
     ssl_service                           = true
-    submission_log_globally_enabled       = contains(["integration"], var.environment)
+    submission_log_dotnet_enabled         = local.submission_log_dotnet_enabled
+    submission_log_globally_enabled       = local.submission_log_globally_enabled
     uk11_240_enabled                      = true
     uk17_enable_current_reporting_periods = !contains(["development", "production"], var.environment)
     uk17_enabled                          = true
