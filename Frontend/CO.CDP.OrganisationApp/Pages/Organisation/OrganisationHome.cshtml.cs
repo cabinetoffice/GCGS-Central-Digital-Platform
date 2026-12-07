@@ -22,8 +22,7 @@ public class OrganisationHomeModel(
     ICookiePreferencesService cookiePreferencesService,
     IOrganisationClient organisationClient,
     IFtsUrlService ftsUrlService,
-    ILogger<OrganisationHomeModel> logger,
-    IConfiguration configuration)
+    ILogger<OrganisationHomeModel> logger)
     : PageModel
 {
     [BindProperty(SupportsGet = true)]

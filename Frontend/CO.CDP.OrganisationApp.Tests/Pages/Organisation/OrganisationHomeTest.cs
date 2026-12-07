@@ -16,7 +16,6 @@ namespace CO.CDP.OrganisationApp.Tests.Pages.Organisation;
 
 public class OrganisationHomeTest
 {
-    private readonly IConfiguration _configuration;
     private readonly Mock<IFeatureManager> _featureManagerMock;
     private readonly Mock<IOrganisationClient> _organisationClientMock;
     private readonly Mock<IExternalServiceUrlBuilder> _externalServiceUrlBuilderMock;
@@ -33,9 +32,6 @@ public class OrganisationHomeTest
         _cookiePreferencesServiceMock = new Mock<ICookiePreferencesService>();
         _ftsUrlServiceMock = new Mock<IFtsUrlService>();
         _loggerMock = new Mock<ILogger<OrganisationHomeModel>>();
-        _configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["ApplicationRegistry:WebUrl"] = "https://registry.example/application-registry" })
-            .Build();
 
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -51,8 +47,7 @@ public class OrganisationHomeTest
             _cookiePreferencesServiceMock.Object,
             _organisationClientMock.Object,
             _ftsUrlServiceMock.Object,
-            _loggerMock.Object,
-            _configuration)
+            _loggerMock.Object)
         {
             Id = Guid.NewGuid()
         };
