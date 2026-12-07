@@ -17,12 +17,12 @@ namespace CO.CDP.OrganisationApp.Pages.Organisation;
 [Authorize(OrgScopeRequirement.Viewer)]
 public class OrganisationHomeModel(
     IFeatureManager featureManager,
+    IConfiguration configuration,
     IExternalServiceUrlBuilder externalServiceUrlBuilder,
     ICookiePreferencesService cookiePreferencesService,
     IOrganisationClient organisationClient,
     IFtsUrlService ftsUrlService,
-    ILogger<OrganisationHomeModel> logger,
-    IConfiguration configuration)
+    ILogger<OrganisationHomeModel> logger)
     : PageModel
 {
     [BindProperty(SupportsGet = true)]

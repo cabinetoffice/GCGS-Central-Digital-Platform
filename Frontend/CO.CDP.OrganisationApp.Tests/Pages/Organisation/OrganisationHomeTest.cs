@@ -16,7 +16,6 @@ namespace CO.CDP.OrganisationApp.Tests.Pages.Organisation;
 
 public class OrganisationHomeTest
 {
-    private readonly IConfiguration _configuration;
     private readonly Mock<IFeatureManager> _featureManagerMock;
     private readonly Mock<IOrganisationClient> _organisationClientMock;
     private readonly Mock<IExternalServiceUrlBuilder> _externalServiceUrlBuilderMock;
@@ -33,18 +32,22 @@ public class OrganisationHomeTest
         _cookiePreferencesServiceMock = new Mock<ICookiePreferencesService>();
         _ftsUrlServiceMock = new Mock<IFtsUrlService>();
         _loggerMock = new Mock<ILogger<OrganisationHomeModel>>();
-        _configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["ApplicationRegistry:WebUrl"] = "https://registry.example/application-registry" })
+
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                [ApplicationRegistryLinks.WebUrlKey] = "https://platform.cdp.codatplat.com/application-registry"
+            })
             .Build();
 
         _model = new OrganisationHomeModel(
             _featureManagerMock.Object,
+            configuration,
             _externalServiceUrlBuilderMock.Object,
             _cookiePreferencesServiceMock.Object,
             _organisationClientMock.Object,
             _ftsUrlServiceMock.Object,
-            _loggerMock.Object,
-            _configuration)
+            _loggerMock.Object)
         {
             Id = Guid.NewGuid()
         };
@@ -71,7 +74,7 @@ public class OrganisationHomeTest
         await _model.OnGet();
 
         _model.Tiles.Should().ContainSingle(t => t.Title == StaticTextResource.OrganisationHome_ApplicationRegistry_Title)
-            .Which.Href.Should().Be($"https://registry.example/application-registry/?cdp_organisation_id={_model.Id}");
+            .Which.Href.Should().Be($"https://platform.cdp.codatplat.com/application-registry/?cdp_organisation_id={_model.Id}");
     }
 
     [Fact]

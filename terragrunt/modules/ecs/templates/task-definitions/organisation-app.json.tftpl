@@ -31,6 +31,7 @@
         { "name" : "AWS__SystemManager__DataProtectionPrefix", "value" : "${ssm_data_protection_prefix}"},
         { "name" : "DataSharingService", "value" : "${use_internal_service_urls ? internal_service_urls["data-sharing"] : public_service_urls["data-sharing"]}"},
         { "name" : "EntityVerificationService", "value" : "${use_internal_service_urls ? internal_service_urls["entity-verification"] : public_service_urls["entity-verification"]}"},
+        { "name" : "ApplicationRegistry__WebUrl", "value" : "${application_registry_web_url}"},
         { "name" : "Features__AiTool", "value" : "${ai_tool_enabled}"},
         { "name" : "Features__Payments", "value" : "${payments_enabled}"},
         { "name" : "Features__DiagnosticPage__Enabled", "value" : "${diagnostic_page_enabled}"},
