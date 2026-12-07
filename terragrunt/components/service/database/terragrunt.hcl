@@ -58,6 +58,7 @@ inputs = {
   aurora_mysql_family              = local.global_vars.locals.aurora_mysql_family
   aurora_mysql_instance_type       = local.global_vars.locals.aurora_mysql_instance_type
   aurora_mysql_instance_type_fts   = local.global_vars.locals.aurora_mysql_instance_type_fts
+  aurora_mysql_instance_type_cfs   = local.global_vars.locals.aurora_mysql_instance_type_cfs
   import_data_disk_enabled         = local.global_vars.locals.import_data_disk_enabled
   tags                             = local.tags
 

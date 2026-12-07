@@ -61,8 +61,8 @@ locals {
   import_instance_state = contains(["production"], var.environment) ? "running" : "stopped"
   import_instance_tags  = merge(var.tags, { Name = "fts-db-import" })
 
-  fts_instance_count = contains(["development", "integration", "staging"], var.environment) ? 1 : 2
-  cfs_instance_count = local.fts_instance_count
+  fts_instance_count = contains(["development", "integration"], var.environment) ? 1 : 2
+  cfs_instance_count = contains(["development", "integration", "staging"], var.environment) ? 1 : 2
 
   fts_run_tokens = jsondecode(data.aws_secretsmanager_secret_version.fts_app_secrets.secret_string)
   cfs_run_tokens = jsondecode(data.aws_secretsmanager_secret_version.cfs_app_secrets.secret_string)
