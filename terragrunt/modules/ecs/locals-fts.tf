@@ -114,6 +114,17 @@ locals {
       var.environment,
       ""
     )
+    # Forms whose published notices are edited in the .NET app; needs dotnet_ui_app_url
+    published_notice_edit_dotnet_forms = lookup(
+      {
+        development = "UK1"
+        staging     = ""
+        integration = ""
+        production  = ""
+      },
+      var.environment,
+      ""
+    )
     notice_publish_dotnet_enabled         = contains(["development"], var.environment) # @TODO FC-1840 Remove once the notice publish api port / migration is out of the development phase
     notice_publish_dotnet_forms           = contains(["development"], var.environment) ? "UK1,UK2,UK3,UK4,UK5,UK6,UK7,UK9,UK10,UK11,UK12,UK13,UK14,UK15,UK16,UK17" : ""
     notice_publish_dotnet_queue_url       = var.queue_fts_notice_publish_dotnet_url
