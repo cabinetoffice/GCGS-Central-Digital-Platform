@@ -118,7 +118,7 @@ locals {
       grafana_db_instance_type            = "db.t4g.small"
       grafana_db_multi_az                 = true
       pinned_service_version_cfs          = "1.3.0-rc.1"
-      pinned_service_version_fts          = "3.6.1-rc.5"
+      pinned_service_version_fts          = "3.6.1"
       pinned_service_version              = "1.4.2"
       postgres_instance_type              = "db.t4g.micro"
       postgres_aurora_instance_type       = "db.r5.8xlarge"
@@ -173,7 +173,7 @@ locals {
       grafana_db_instance_type            = "db.t4g.small"
       grafana_db_multi_az                 = false
       pinned_service_version_cfs          = "1.3.0-rc.1"
-      pinned_service_version_fts          = "3.6.1-rc.5"
+      pinned_service_version_fts          = "3.6.1"
       pinned_service_version              = "gca-cdp-integration-2026-12-07"
       postgres_instance_type              = "db.t4g.micro"
       postgres_aurora_instance_type       = "db.r5.large"
