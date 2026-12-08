@@ -111,11 +111,6 @@ variable "public_hosted_zone_id" {
   type        = string
 }
 
-variable "role_ecs_task_grafana_arn" {
-  description = "Grafana ECS task IAM role ARN (used only by Grafana tasks)"
-  type        = string
-}
-
 variable "role_ecs_task_exec_arn" {
   description = "Task execution IAM role ARN"
   type        = string
@@ -123,6 +118,11 @@ variable "role_ecs_task_exec_arn" {
 
 variable "role_ecs_task_exec_name" {
   description = "Task execution IAM role name"
+  type        = string
+}
+
+variable "role_ecs_task_grafana_arn" {
+  description = "Grafana ECS task IAM role ARN (used only by Grafana tasks)"
   type        = string
 }
 

@@ -22,6 +22,14 @@ resource "aws_rds_cluster" "this" {
 
   vpc_security_group_ids = [var.db_sg_id]
 
+  dynamic "serverlessv2_scaling_configuration" {
+    for_each = var.serverless_v2_enabled ? [1] : []
+    content {
+      min_capacity = var.serverless_v2_min_acu
+      max_capacity = var.serverless_v2_max_acu
+    }
+  }
+
   tags = merge(
     var.tags,
     {
@@ -50,6 +58,7 @@ resource "aws_rds_cluster_instance" "this" {
   engine                       = var.engine
   identifier                   = "${var.db_name}-${count.index}"
   instance_class               = var.instance_type
+  promotion_tier               = var.serverless_v2_enabled ? var.provisioned_promotion_tier_when_serverless_enabled : null
   monitoring_interval          = var.monitoring_interval
   monitoring_role_arn          = var.monitoring_role_arn
   performance_insights_enabled = var.performance_insights_enabled
@@ -60,6 +69,29 @@ resource "aws_rds_cluster_instance" "this" {
     var.tags,
     {
       Name = "${replace(var.db_name, "-", "_")}-${count.index}"
+    }
+  )
+}
+
+resource "aws_rds_cluster_instance" "serverless_v2" {
+  count = var.serverless_v2_enabled ? var.serverless_v2_instance_count : 0
+
+  cluster_identifier           = aws_rds_cluster.this.id
+  db_parameter_group_name      = aws_db_parameter_group.this.name
+  engine                       = var.engine
+  identifier                   = "${var.db_name}-${var.serverless_v2_instance_identifier_suffix}-${count.index}"
+  instance_class               = "db.serverless"
+  promotion_tier               = var.serverless_v2_promotion_tier_base + count.index
+  monitoring_interval          = var.monitoring_interval
+  monitoring_role_arn          = var.monitoring_role_arn
+  performance_insights_enabled = var.performance_insights_enabled
+  publicly_accessible          = var.publicly_accessible
+  apply_immediately            = var.apply_immediately
+
+  tags = merge(
+    var.tags,
+    {
+      Name = "${replace(var.db_name, "-", "_")}-${var.serverless_v2_instance_identifier_suffix}-${count.index}"
     }
   )
 }

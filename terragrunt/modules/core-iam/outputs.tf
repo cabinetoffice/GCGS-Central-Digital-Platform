@@ -66,20 +66,20 @@ output "ecs_task_arn" {
   value = aws_iam_role.ecs_task.arn
 }
 
-output "ecs_task_grafana_arn" {
-  value = aws_iam_role.ecs_task_grafana.arn
-}
-
-output "ecs_task_grafana_name" {
-  value = aws_iam_role.ecs_task_grafana.name
-}
-
 output "ecs_task_exec_arn" {
   value = aws_iam_role.ecs_task_exec.arn
 }
 
 output "ecs_task_exec_name" {
   value = aws_iam_role.ecs_task_exec.name
+}
+
+output "ecs_task_grafana_arn" {
+  value = aws_iam_role.ecs_task_grafana.arn
+}
+
+output "ecs_task_grafana_name" {
+  value = aws_iam_role.ecs_task_grafana.name
 }
 
 output "ecs_task_name" {
@@ -134,6 +134,14 @@ output "rds_cloudwatch_name" {
   value = aws_iam_role.rds_cloudwatch_role.name
 }
 
+output "read_only_arn" {
+  value = aws_iam_role.read_only.arn
+}
+
+output "read_only_name" {
+  value = aws_iam_role.read_only.name
+}
+
 output "service_deployer_step_function_arn" {
   value = aws_iam_role.service_deployer_step_function.arn
 }
@@ -180,12 +188,4 @@ output "tools_arn" {
 
 output "tools_name" {
   value = aws_iam_role.tools.name
-}
-
-output "read_only_arn" {
-  value = aws_iam_role.read_only.arn
-}
-
-output "read_only_name" {
-  value = aws_iam_role.read_only.name
 }

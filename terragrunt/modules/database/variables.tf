@@ -14,14 +14,14 @@ variable "aurora_mysql_instance_type" {
   default     = "db.r5.large"
 }
 
-variable "aurora_mysql_instance_type_fts" {
-  description = "FTS Aurora MySQL instance type override (defaults to aurora_mysql_instance_type when null)"
+variable "aurora_mysql_instance_type_cfs" {
+  description = "CFS Aurora MySQL instance type override (defaults to aurora_mysql_instance_type when null)"
   type        = string
   default     = null
 }
 
-variable "aurora_mysql_instance_type_cfs" {
-  description = "CFS Aurora MySQL instance type override (defaults to aurora_mysql_instance_type when null)"
+variable "aurora_mysql_instance_type_fts" {
+  description = "FTS Aurora MySQL instance type override (defaults to aurora_mysql_instance_type when null)"
   type        = string
   default     = null
 }
@@ -42,6 +42,96 @@ variable "aurora_postgres_instance_type_ev" {
   description = "Entity Verification's RDS instance type"
   type        = string
   default     = "db.r5.large"
+}
+
+variable "aurora_postgres_provisioned_instance_count_ev" {
+  description = "Number of provisioned (non-serverless) instances to keep for the EV Postgres cluster"
+  type        = number
+  default     = 2
+}
+
+variable "aurora_postgres_provisioned_instance_count_find_a_tender" {
+  description = "Number of provisioned (non-serverless) instances to keep for the Find-a-Tender Postgres cluster"
+  type        = number
+  default     = 2
+}
+
+variable "aurora_postgres_provisioned_instance_count_sirsi" {
+  description = "Number of provisioned (non-serverless) instances to keep for the SIRSI Postgres cluster"
+  type        = number
+  default     = 2
+}
+
+variable "aurora_postgres_serverless_enabled_ev" {
+  description = "Enable Aurora Serverless v2 for the EV Postgres cluster"
+  type        = bool
+  default     = false
+}
+
+variable "aurora_postgres_serverless_enabled_find_a_tender" {
+  description = "Enable Aurora Serverless v2 for the Find-a-Tender Postgres cluster"
+  type        = bool
+  default     = false
+}
+
+variable "aurora_postgres_serverless_enabled_sirsi" {
+  description = "Enable Aurora Serverless v2 for the SIRSI Postgres cluster"
+  type        = bool
+  default     = false
+}
+
+variable "aurora_postgres_serverless_instance_count_ev" {
+  description = "Number of serverless instances to add for EV Postgres cluster (alongside provisioned during migration)"
+  type        = number
+  default     = 0
+}
+
+variable "aurora_postgres_serverless_instance_count_find_a_tender" {
+  description = "Number of serverless instances to add for Find-a-Tender Postgres cluster (alongside provisioned during migration)"
+  type        = number
+  default     = 0
+}
+
+variable "aurora_postgres_serverless_instance_count_sirsi" {
+  description = "Number of serverless instances to add for SIRSI Postgres cluster (alongside provisioned during migration)"
+  type        = number
+  default     = 0
+}
+
+variable "aurora_postgres_serverless_max_acu_ev" {
+  description = "Aurora Serverless v2 maximum ACU for the EV Postgres cluster"
+  type        = number
+  default     = null
+}
+
+variable "aurora_postgres_serverless_max_acu_find_a_tender" {
+  description = "Aurora Serverless v2 maximum ACU for the Find-a-Tender Postgres cluster"
+  type        = number
+  default     = null
+}
+
+variable "aurora_postgres_serverless_max_acu_sirsi" {
+  description = "Aurora Serverless v2 maximum ACU for the SIRSI Postgres cluster"
+  type        = number
+  default     = null
+}
+
+variable "aurora_postgres_serverless_min_acu_ev" {
+  description = "Aurora Serverless v2 minimum ACU for the EV Postgres cluster"
+  type        = number
+  default     = null
+}
+
+variable "aurora_postgres_serverless_min_acu_find_a_tender" {
+  description = "Aurora Serverless v2 minimum ACU for the Find-a-Tender Postgres cluster"
+  type        = number
+  default     = null
+}
+
+variable "aurora_postgres_serverless_min_acu_sirsi" {
+  description = "Aurora Serverless v2 minimum ACU for the SIRSI Postgres cluster"
+  type        = number
+  default     = null
 }
 
 variable "db_mysql_sg_id" {

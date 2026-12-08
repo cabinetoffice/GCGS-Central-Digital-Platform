@@ -28,16 +28,6 @@ output "cluster_ids" {
   ]
 }
 
-output "instance_ids" {
-  value = flatten([
-    module.cluster_cfs.instance_ids,
-    module.cluster_entity_verification.instance_ids,
-    module.cluster_fts.instance_ids,
-    module.cluster_sirsi.instance_ids,
-    module.cluster_find_a_tender.instance_ids,
-  ])
-}
-
 output "entity_verification_cluster_address" {
   value = module.cluster_entity_verification.db_address
 }
@@ -101,6 +91,16 @@ output "import_instance_public_domain" {
 
 output "import_instance_public_ip" {
   value = length(aws_instance.fts_db_import) > 0 ? aws_instance.fts_db_import[0].public_ip : null
+}
+
+output "instance_ids" {
+  value = flatten([
+    module.cluster_cfs.instance_ids,
+    module.cluster_entity_verification.instance_ids,
+    module.cluster_fts.instance_ids,
+    module.cluster_sirsi.instance_ids,
+    module.cluster_find_a_tender.instance_ids,
+  ])
 }
 
 output "sirsi_cluster_address" {
