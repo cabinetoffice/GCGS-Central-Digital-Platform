@@ -136,6 +136,7 @@ locals {
     notice_render_cache_debug_marker      = true
     notice_render_cache_enabled           = true
     notice_render_worker_enabled          = true
+    php_warning_log_enabled               = contains(["development"], var.environment)
     procurement_transfer_enabled          = local.procurement_transfer_enabled
     procurement_dashboards_enabled        = local.procurement_dashboards_enabled
     uk6_direct_award_justification        = local.uk6_direct_award_justification
