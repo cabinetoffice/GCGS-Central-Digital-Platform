@@ -106,6 +106,17 @@ variable "private_subnet_ids" {
   type        = list(string)
 }
 
+variable "provisioned_promotion_tier_when_serverless_enabled" {
+  description = "Promotion tier to apply to provisioned instances when serverless_v2 is enabled (0-15). Higher values make them less likely to be promoted during failover."
+  type        = number
+  default     = 15
+
+  validation {
+    condition     = var.provisioned_promotion_tier_when_serverless_enabled >= 0 && var.provisioned_promotion_tier_when_serverless_enabled <= 15
+    error_message = "provisioned_promotion_tier_when_serverless_enabled must be between 0 and 15."
+  }
+}
+
 variable "publicly_accessible" {
   description = "Control if instance is publicly accessible"
   type        = bool
@@ -121,6 +132,72 @@ variable "restore_from_snapshot" {
 variable "role_terraform_arn" {
   description = "Terraform IAM role ARN"
   type        = string
+}
+
+variable "serverless_v2_enabled" {
+  description = "Enable Aurora Serverless v2 for this cluster (uses db.serverless instances + serverlessv2 scaling configuration)."
+  type        = bool
+  default     = false
+}
+
+variable "serverless_v2_instance_count" {
+  description = "Number of db.serverless instances to add alongside provisioned instances (migration-safe mode)."
+  type        = number
+  default     = 0
+
+  validation {
+    condition     = var.serverless_v2_instance_count >= 0
+    error_message = "serverless_v2_instance_count must be >= 0."
+  }
+}
+
+variable "serverless_v2_instance_identifier_suffix" {
+  description = "Suffix used for serverless instance identifiers (e.g. <db_name>-<suffix>-0)."
+  type        = string
+  default     = "serverless"
+}
+
+variable "serverless_v2_max_acu" {
+  description = "Aurora Serverless v2 maximum ACUs (max_capacity). Required when serverless_v2_enabled is true."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = !var.serverless_v2_enabled || (var.serverless_v2_max_acu != null && var.serverless_v2_max_acu > 0)
+    error_message = "serverless_v2_max_acu must be set to a positive number when serverless_v2_enabled is true."
+  }
+
+  validation {
+    condition     = !var.serverless_v2_enabled || (var.serverless_v2_min_acu != null && var.serverless_v2_max_acu != null && var.serverless_v2_max_acu >= var.serverless_v2_min_acu)
+    error_message = "serverless_v2_max_acu must be >= serverless_v2_min_acu when serverless_v2_enabled is true."
+  }
+}
+
+variable "serverless_v2_min_acu" {
+  description = "Aurora Serverless v2 minimum ACUs (min_capacity). Required when serverless_v2_enabled is true."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = !var.serverless_v2_enabled || (var.serverless_v2_min_acu != null && var.serverless_v2_min_acu > 0)
+    error_message = "serverless_v2_min_acu must be set to a positive number when serverless_v2_enabled is true."
+  }
+}
+
+variable "serverless_v2_promotion_tier_base" {
+  description = "Promotion tier for the first serverless instance (0-15). Lower values are preferred for promotion during failover."
+  type        = number
+  default     = 0
+
+  validation {
+    condition     = var.serverless_v2_promotion_tier_base >= 0 && var.serverless_v2_promotion_tier_base <= 15
+    error_message = "serverless_v2_promotion_tier_base must be between 0 and 15."
+  }
+
+  validation {
+    condition     = !var.serverless_v2_enabled || (var.serverless_v2_promotion_tier_base + max(var.serverless_v2_instance_count - 1, 0) <= 15)
+    error_message = "serverless_v2_promotion_tier_base + (serverless_v2_instance_count - 1) must be <= 15 when serverless_v2_enabled is true."
+  }
 }
 
 variable "skip_final_snapshot" {

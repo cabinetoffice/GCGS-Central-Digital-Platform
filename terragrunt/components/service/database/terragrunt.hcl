@@ -52,15 +52,30 @@ dependency core_security_groups {
 }
 
 inputs = {
-  aurora_postgres_instance_type    = local.global_vars.locals.aurora_postgres_instance_type
-  aurora_postgres_instance_type_ev = local.global_vars.locals.aurora_postgres_instance_type_ev
-  aurora_mysql_engine_version      = local.global_vars.locals.aurora_mysql_engine_version
-  aurora_mysql_family              = local.global_vars.locals.aurora_mysql_family
-  aurora_mysql_instance_type       = local.global_vars.locals.aurora_mysql_instance_type
-  aurora_mysql_instance_type_fts   = local.global_vars.locals.aurora_mysql_instance_type_fts
-  aurora_mysql_instance_type_cfs   = local.global_vars.locals.aurora_mysql_instance_type_cfs
-  import_data_disk_enabled         = local.global_vars.locals.import_data_disk_enabled
-  tags                             = local.tags
+  aurora_postgres_instance_type                            = local.global_vars.locals.aurora_postgres_instance_type
+  aurora_postgres_instance_type_ev                         = local.global_vars.locals.aurora_postgres_instance_type_ev
+  aurora_postgres_serverless_enabled_sirsi                 = local.global_vars.locals.aurora_postgres_serverless_enabled_sirsi
+  aurora_postgres_serverless_min_acu_sirsi                 = local.global_vars.locals.aurora_postgres_serverless_min_acu_sirsi
+  aurora_postgres_serverless_max_acu_sirsi                 = local.global_vars.locals.aurora_postgres_serverless_max_acu_sirsi
+  aurora_postgres_serverless_instance_count_sirsi          = local.global_vars.locals.aurora_postgres_serverless_instance_count_sirsi
+  aurora_postgres_provisioned_instance_count_sirsi         = local.global_vars.locals.aurora_postgres_provisioned_instance_count_sirsi
+  aurora_postgres_serverless_enabled_ev                    = local.global_vars.locals.aurora_postgres_serverless_enabled_ev
+  aurora_postgres_serverless_min_acu_ev                    = local.global_vars.locals.aurora_postgres_serverless_min_acu_ev
+  aurora_postgres_serverless_max_acu_ev                    = local.global_vars.locals.aurora_postgres_serverless_max_acu_ev
+  aurora_postgres_serverless_instance_count_ev             = local.global_vars.locals.aurora_postgres_serverless_instance_count_ev
+  aurora_postgres_provisioned_instance_count_ev            = local.global_vars.locals.aurora_postgres_provisioned_instance_count_ev
+  aurora_postgres_serverless_enabled_find_a_tender         = local.global_vars.locals.aurora_postgres_serverless_enabled_find_a_tender
+  aurora_postgres_serverless_min_acu_find_a_tender         = local.global_vars.locals.aurora_postgres_serverless_min_acu_find_a_tender
+  aurora_postgres_serverless_max_acu_find_a_tender         = local.global_vars.locals.aurora_postgres_serverless_max_acu_find_a_tender
+  aurora_postgres_serverless_instance_count_find_a_tender  = local.global_vars.locals.aurora_postgres_serverless_instance_count_find_a_tender
+  aurora_postgres_provisioned_instance_count_find_a_tender = local.global_vars.locals.aurora_postgres_provisioned_instance_count_find_a_tender
+  aurora_mysql_engine_version                              = local.global_vars.locals.aurora_mysql_engine_version
+  aurora_mysql_family                                      = local.global_vars.locals.aurora_mysql_family
+  aurora_mysql_instance_type                               = local.global_vars.locals.aurora_mysql_instance_type
+  aurora_mysql_instance_type_fts                           = local.global_vars.locals.aurora_mysql_instance_type_fts
+  aurora_mysql_instance_type_cfs                           = local.global_vars.locals.aurora_mysql_instance_type_cfs
+  import_data_disk_enabled                                 = local.global_vars.locals.import_data_disk_enabled
+  tags                                                     = local.tags
 
   fts_snapshot_identifier     = local.global_vars.locals.fts_snapshot_identifier
   fts_restore_from_snapshot   = local.global_vars.locals.fts_restore_from_snapshot

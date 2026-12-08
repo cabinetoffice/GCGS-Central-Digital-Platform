@@ -70,6 +70,11 @@ locals {
       pinned_service_version              = null
       postgres_instance_type              = "db.t4g.micro"
       postgres_aurora_instance_type       = "db.r5.large"
+      postgres_aurora_serverless          = {
+        sirsi         = { enabled = true, min_acu = 0.5, max_acu = 8, instance_count = 2, provisioned_instance_count = 0 }
+        ev            = { enabled = true, min_acu = 0.5, max_acu = 8, instance_count = 2, provisioned_instance_count = 0 }
+        find_a_tender = { enabled = true, min_acu = 0.5, max_acu = 8, instance_count = 2, provisioned_instance_count = 0 }
+      }
       private_subnets = [
         "10.${local.cidr_b_development}.101.0/24",
         "10.${local.cidr_b_development}.102.0/24",
@@ -123,6 +128,11 @@ locals {
       postgres_instance_type              = "db.t4g.micro"
       postgres_aurora_instance_type       = "db.r5.8xlarge"
       postgres_aurora_instance_type_ev    = "db.r5.4xlarge"
+      postgres_aurora_serverless          = {
+        sirsi         = { enabled = false, min_acu = 2, max_acu = 128, instance_count = 2, provisioned_instance_count = 2 }
+        ev            = { enabled = false, min_acu = 1, max_acu = 64, instance_count = 2, provisioned_instance_count = 2 }
+        find_a_tender = { enabled = false, min_acu = 2, max_acu = 128, instance_count = 2, provisioned_instance_count = 2 }
+      }
       private_subnets = [
         "10.${local.cidr_b_staging}.101.0/24",
         "10.${local.cidr_b_staging}.102.0/24",
@@ -177,6 +187,11 @@ locals {
       pinned_service_version              = "gca-cdp-integration-2026-12-07"
       postgres_instance_type              = "db.t4g.micro"
       postgres_aurora_instance_type       = "db.r5.large"
+      postgres_aurora_serverless          = {
+        sirsi         = { enabled = false, min_acu = 2, max_acu = 128, instance_count = 2, provisioned_instance_count = 2 }
+        ev            = { enabled = false, min_acu = 1, max_acu = 64, instance_count = 2, provisioned_instance_count = 2 }
+        find_a_tender = { enabled = false, min_acu = 2, max_acu = 128, instance_count = 2, provisioned_instance_count = 2 }
+      }
       private_subnets = [
         "10.${local.cidr_b_integration}.101.0/24",
         "10.${local.cidr_b_integration}.102.0/24",
@@ -230,6 +245,11 @@ locals {
       postgres_instance_type              = "db.t4g.micro"
       postgres_aurora_instance_type       = "db.r5.8xlarge"
       postgres_aurora_instance_type_ev    = "db.r5.4xlarge"
+      postgres_aurora_serverless          = {
+        sirsi         = { enabled = false, min_acu = 2, max_acu = 128, instance_count = 2, provisioned_instance_count = 2 }
+        ev            = { enabled = false, min_acu = 1, max_acu = 64, instance_count = 2, provisioned_instance_count = 2 }
+        find_a_tender = { enabled = false, min_acu = 2, max_acu = 128, instance_count = 2, provisioned_instance_count = 2 }
+      }
       private_subnets = [
         "10.${local.cidr_b_production}.101.0/24",
         "10.${local.cidr_b_production}.102.0/24",
@@ -244,36 +264,51 @@ locals {
     }
   }
 
-  aurora_mysql_engine_version         = try(local.environments[local.environment].mysql_aurora_engine_version, "8.0.mysql_aurora.3.07.1")
-  aurora_mysql_family                 = try(local.environments[local.environment].mysql_aurora_family, "aurora-mysql8.0")
-  aurora_mysql_instance_type          = try(local.environments[local.environment].mysql_aurora_instance_type, local.aurora_postgres_instance_type)
-  aurora_mysql_instance_type_fts      = try(local.environments[local.environment].mysql_aurora_instance_type_fts, local.aurora_mysql_instance_type)
-  aurora_mysql_instance_type_cfs      = try(local.environments[local.environment].mysql_aurora_instance_type_cfs, local.aurora_mysql_instance_type)
-  import_data_disk_enabled            = try(local.environments[local.environment].import_data_disk_enabled, false)
-  aurora_postgres_instance_type       = try(local.environments[local.environment].postgres_aurora_instance_type, null)
-  aurora_postgres_instance_type_ev    = try(local.environments[local.environment].postgres_aurora_instance_type_ev, local.aurora_postgres_instance_type)
-  cfs_extra_domains                   = try(local.environments[local.environment].cfs_extra_domains, [])
-  fts_apply_master_password           = local.fts_snapshot_identifier_env != "" ? true : (local.fts_weekly_refresh_enabled ? true : try(local.environments[local.environment].fts_apply_master_password, false))
-  fts_clamav_enabled                  = try(local.environments[local.environment].fts_clamav_enabled, false)
-  fts_extra_domains                   = try(local.environments[local.environment].fts_extra_domains, [])
-  fts_restore_from_snapshot           = local.fts_snapshot_identifier_env != "" ? true : (local.fts_weekly_refresh_enabled ? true : try(local.environments[local.environment].fts_restore_from_snapshot, false))
-  fts_snapshot_identifier             = local.fts_snapshot_identifier_env != "" ? local.fts_snapshot_identifier_env : (local.fts_weekly_refresh_enabled ? local.fts_weekly_refresh_snapshot_identifier_raw : try(local.environments[local.environment].fts_snapshot_identifier, null))
-  sirsi_restore_from_snapshot         = try(local.environments[local.environment].sirsi_restore_from_snapshot, false)
-  sirsi_snapshot_identifier           = try(local.environments[local.environment].sirsi_snapshot_identifier, null)
-  ev_restore_from_snapshot            = try(local.environments[local.environment].ev_restore_from_snapshot, false)
-  ev_snapshot_identifier              = try(local.environments[local.environment].ev_snapshot_identifier, null)
-  mail_from_domains                   = try(local.environments[local.environment].mail_from_domains, [])
-  onelogin_logout_notification_urls   = try(local.environments[local.environment].onelogin_logout_notification_urls, null)
-  opensearch_availability_zone_count  = try(local.environments[local.environment].opensearch_availability_zone_count, 2)
-  opensearch_dedicated_master_count   = try(local.environments[local.environment].opensearch_dedicated_master_count, 3)
-  opensearch_dedicated_master_enabled = try(local.environments[local.environment].opensearch_dedicated_master_enabled, true)
-  opensearch_dedicated_master_type    = try(local.environments[local.environment].opensearch_dedicated_master_type, "t3.small.search")
-  opensearch_instance_count           = try(local.environments[local.environment].opensearch_instance_count, 2)
-  opensearch_instance_type            = try(local.environments[local.environment].opensearch_instance_type, "t3.small.search")
-  pinned_service_version              = try(local.environments[local.environment].pinned_service_version, null)
-  pinned_service_version_cfs          = try(local.environments[local.environment].pinned_service_version_cfs, null)
-  pinned_service_version_fts          = try(local.environments[local.environment].pinned_service_version_fts, null)
-  redis_node_type                     = try(local.environments[local.environment].redis_node_type, null)
+  aurora_mysql_engine_version                              = try(local.environments[local.environment].mysql_aurora_engine_version, "8.0.mysql_aurora.3.07.1")
+  aurora_mysql_family                                      = try(local.environments[local.environment].mysql_aurora_family, "aurora-mysql8.0")
+  aurora_mysql_instance_type                               = try(local.environments[local.environment].mysql_aurora_instance_type, local.aurora_postgres_instance_type)
+  aurora_mysql_instance_type_fts                           = try(local.environments[local.environment].mysql_aurora_instance_type_fts, local.aurora_mysql_instance_type)
+  aurora_mysql_instance_type_cfs                           = try(local.environments[local.environment].mysql_aurora_instance_type_cfs, local.aurora_mysql_instance_type)
+  import_data_disk_enabled                                 = try(local.environments[local.environment].import_data_disk_enabled, false)
+  aurora_postgres_instance_type                            = try(local.environments[local.environment].postgres_aurora_instance_type, null)
+  aurora_postgres_instance_type_ev                         = try(local.environments[local.environment].postgres_aurora_instance_type_ev, local.aurora_postgres_instance_type)
+  aurora_postgres_serverless_enabled_sirsi                 = try(local.environments[local.environment].postgres_aurora_serverless.sirsi.enabled, false)
+  aurora_postgres_serverless_min_acu_sirsi                 = try(local.environments[local.environment].postgres_aurora_serverless.sirsi.min_acu, null)
+  aurora_postgres_serverless_max_acu_sirsi                 = try(local.environments[local.environment].postgres_aurora_serverless.sirsi.max_acu, null)
+  aurora_postgres_serverless_instance_count_sirsi          = try(local.environments[local.environment].postgres_aurora_serverless.sirsi.instance_count, 0)
+  aurora_postgres_provisioned_instance_count_sirsi         = try(local.environments[local.environment].postgres_aurora_serverless.sirsi.provisioned_instance_count, 2)
+  aurora_postgres_serverless_enabled_ev                    = try(local.environments[local.environment].postgres_aurora_serverless.ev.enabled, false)
+  aurora_postgres_serverless_min_acu_ev                    = try(local.environments[local.environment].postgres_aurora_serverless.ev.min_acu, null)
+  aurora_postgres_serverless_max_acu_ev                    = try(local.environments[local.environment].postgres_aurora_serverless.ev.max_acu, null)
+  aurora_postgres_serverless_instance_count_ev             = try(local.environments[local.environment].postgres_aurora_serverless.ev.instance_count, 0)
+  aurora_postgres_provisioned_instance_count_ev            = try(local.environments[local.environment].postgres_aurora_serverless.ev.provisioned_instance_count, 2)
+  aurora_postgres_serverless_enabled_find_a_tender         = try(local.environments[local.environment].postgres_aurora_serverless.find_a_tender.enabled, false)
+  aurora_postgres_serverless_min_acu_find_a_tender         = try(local.environments[local.environment].postgres_aurora_serverless.find_a_tender.min_acu, null)
+  aurora_postgres_serverless_max_acu_find_a_tender         = try(local.environments[local.environment].postgres_aurora_serverless.find_a_tender.max_acu, null)
+  aurora_postgres_serverless_instance_count_find_a_tender  = try(local.environments[local.environment].postgres_aurora_serverless.find_a_tender.instance_count, 0)
+  aurora_postgres_provisioned_instance_count_find_a_tender = try(local.environments[local.environment].postgres_aurora_serverless.find_a_tender.provisioned_instance_count, 2)
+  cfs_extra_domains                                        = try(local.environments[local.environment].cfs_extra_domains, [])
+  fts_apply_master_password                                = local.fts_snapshot_identifier_env != "" ? true : (local.fts_weekly_refresh_enabled ? true : try(local.environments[local.environment].fts_apply_master_password, false))
+  fts_clamav_enabled                                       = try(local.environments[local.environment].fts_clamav_enabled, false)
+  fts_extra_domains                                        = try(local.environments[local.environment].fts_extra_domains, [])
+  fts_restore_from_snapshot                                = local.fts_snapshot_identifier_env != "" ? true : (local.fts_weekly_refresh_enabled ? true : try(local.environments[local.environment].fts_restore_from_snapshot, false))
+  fts_snapshot_identifier                                  = local.fts_snapshot_identifier_env != "" ? local.fts_snapshot_identifier_env : (local.fts_weekly_refresh_enabled ? local.fts_weekly_refresh_snapshot_identifier_raw : try(local.environments[local.environment].fts_snapshot_identifier, null))
+  sirsi_restore_from_snapshot                              = try(local.environments[local.environment].sirsi_restore_from_snapshot, false)
+  sirsi_snapshot_identifier                                = try(local.environments[local.environment].sirsi_snapshot_identifier, null)
+  ev_restore_from_snapshot                                 = try(local.environments[local.environment].ev_restore_from_snapshot, false)
+  ev_snapshot_identifier                                   = try(local.environments[local.environment].ev_snapshot_identifier, null)
+  mail_from_domains                                        = try(local.environments[local.environment].mail_from_domains, [])
+  onelogin_logout_notification_urls                        = try(local.environments[local.environment].onelogin_logout_notification_urls, null)
+  opensearch_availability_zone_count                       = try(local.environments[local.environment].opensearch_availability_zone_count, 2)
+  opensearch_dedicated_master_count                        = try(local.environments[local.environment].opensearch_dedicated_master_count, 3)
+  opensearch_dedicated_master_enabled                      = try(local.environments[local.environment].opensearch_dedicated_master_enabled, true)
+  opensearch_dedicated_master_type                         = try(local.environments[local.environment].opensearch_dedicated_master_type, "t3.small.search")
+  opensearch_instance_count                                = try(local.environments[local.environment].opensearch_instance_count, 2)
+  opensearch_instance_type                                 = try(local.environments[local.environment].opensearch_instance_type, "t3.small.search")
+  pinned_service_version                                   = try(local.environments[local.environment].pinned_service_version, null)
+  pinned_service_version_cfs                               = try(local.environments[local.environment].pinned_service_version_cfs, null)
+  pinned_service_version_fts                               = try(local.environments[local.environment].pinned_service_version_fts, null)
+  redis_node_type                                          = try(local.environments[local.environment].redis_node_type, null)
 
   # Staging weekly refresh uses an SSM parameter to drive the snapshot restore without requiring code changes.
   # The scheduled job sets this parameter before running `terragrunt apply`.
