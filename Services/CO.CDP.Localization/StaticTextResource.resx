@@ -430,6 +430,9 @@
   <data name="Organisation_CreateApiKey" xml:space="preserve">
     <value>Create an API key and share it with the e-Sender you use to publish procurement notices.</value>
   </data>
+  <data name="Organisation_ManageApplications" xml:space="preserve">
+    <value>Manage Applications</value>
+  </data>
   <data name="Organisation_ManageUsers" xml:space="preserve">
     <value>Manage users</value>
   </data>

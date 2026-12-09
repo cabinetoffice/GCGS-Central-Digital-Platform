@@ -29,6 +29,7 @@ module "ecs_service_organisation_app" {
       ai_tool_enabled                     = true
       application_registry_enabled        = true
       application_registry_web_url        = "https://platform.cdp.codatplat.com/application-registry"
+      application_registry_web_admin_url  = "https://platform.cdp.codatplat.com/admin/ApplicationRegistry"
       payments_enabled                    = true
       payments_service_base_url           = var.is_production ? "https://publish-payments.supplier-information.find-tender.service.gov.uk" : "https://aipgmgsy4v.eu-west-2.awsapprunner.com"
       aspcore_environment                 = local.aspcore_environment
