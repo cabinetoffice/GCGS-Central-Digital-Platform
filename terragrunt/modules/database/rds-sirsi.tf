@@ -14,7 +14,7 @@ module "cluster_sirsi" {
   instance_type                = var.aurora_postgres_instance_type
   monitoring_interval          = local.is_production ? 30 : 0
   monitoring_role_arn          = local.is_production ? var.role_rds_cloudwatch_arn : ""
-  performance_insights_enabled = local.is_production
+  performance_insights_enabled = local.is_production || var.aurora_postgres_serverless_enabled_sirsi
   private_subnet_ids           = var.private_subnet_ids
   restore_from_snapshot        = var.sirsi_restore_from_snapshot
   role_terraform_arn           = var.role_terraform_arn

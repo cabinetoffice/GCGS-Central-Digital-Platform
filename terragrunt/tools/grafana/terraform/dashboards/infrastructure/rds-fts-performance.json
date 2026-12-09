@@ -213,7 +213,7 @@
           },
           "expression": "",
           "id": "",
-          "label": "${db_cluster_id}",
+          "label": "{{DBClusterIdentifier}}",
           "logGroups": [],
           "matchExact": true,
           "metricEditorMode": 0,
@@ -405,7 +405,7 @@
           },
           "expression": "",
           "id": "",
-          "label": "${db_cluster_id}",
+          "label": "{{DBClusterIdentifier}}",
           "logGroups": [],
           "matchExact": true,
           "metricEditorMode": 0,
@@ -593,11 +593,11 @@
             "uid": "CLOUDWATCH"
           },
           "dimensions": {
-            "DBInstanceIdentifier": "${db_cluster_id}-0"
+            "DBInstanceIdentifier": "$db_cluster_id-0"
           },
           "expression": "",
           "id": "",
-          "label": "${db_cluster_id}-0",
+          "label": "{{DBInstanceIdentifier}}",
           "logGroups": [],
           "matchExact": true,
           "metricEditorMode": 0,
@@ -617,11 +617,11 @@
             "uid": "CLOUDWATCH"
           },
           "dimensions": {
-            "DBInstanceIdentifier": "${db_cluster_id}-1"
+            "DBInstanceIdentifier": "$db_cluster_id-1"
           },
           "expression": "",
           "id": "",
-          "label": "${db_cluster_id}-1",
+          "label": "{{DBInstanceIdentifier}}",
           "logGroups": [],
           "matchExact": true,
           "metricEditorMode": 0,
@@ -809,11 +809,11 @@
             "uid": "CLOUDWATCH"
           },
           "dimensions": {
-            "DBInstanceIdentifier": "${db_cluster_id}-0"
+            "DBInstanceIdentifier": "$db_cluster_id-0"
           },
           "expression": "",
           "id": "",
-          "label": "${db_cluster_id}-0",
+          "label": "{{DBInstanceIdentifier}}",
           "logGroups": [],
           "matchExact": true,
           "metricEditorMode": 0,
@@ -833,11 +833,11 @@
             "uid": "CLOUDWATCH"
           },
           "dimensions": {
-            "DBInstanceIdentifier": "${db_cluster_id}-1"
+            "DBInstanceIdentifier": "$db_cluster_id-1"
           },
           "expression": "",
           "id": "",
-          "label": "${db_cluster_id}-1",
+          "label": "{{DBInstanceIdentifier}}",
           "logGroups": [],
           "matchExact": true,
           "metricEditorMode": 0,
@@ -1025,11 +1025,11 @@
             "uid": "CLOUDWATCH"
           },
           "dimensions": {
-            "DBInstanceIdentifier": "${db_cluster_id}-0"
+            "DBInstanceIdentifier": "$db_cluster_id-0"
           },
           "expression": "",
           "id": "",
-          "label": "${db_cluster_id}-0",
+          "label": "{{DBInstanceIdentifier}}",
           "logGroups": [],
           "matchExact": true,
           "metricEditorMode": 0,
@@ -1049,11 +1049,11 @@
             "uid": "CLOUDWATCH"
           },
           "dimensions": {
-            "DBInstanceIdentifier": "${db_cluster_id}-1"
+            "DBInstanceIdentifier": "$db_cluster_id-1"
           },
           "expression": "",
           "id": "",
-          "label": "${db_cluster_id}-1",
+          "label": "{{DBInstanceIdentifier}}",
           "logGroups": [],
           "matchExact": true,
           "metricEditorMode": 0,
@@ -1241,11 +1241,11 @@
             "uid": "CLOUDWATCH"
           },
           "dimensions": {
-            "DBInstanceIdentifier": "${db_cluster_id}-0"
+            "DBInstanceIdentifier": "$db_cluster_id-0"
           },
           "expression": "",
           "id": "",
-          "label": "${db_cluster_id}-0",
+          "label": "{{DBInstanceIdentifier}}",
           "logGroups": [],
           "matchExact": true,
           "metricEditorMode": 0,
@@ -1265,11 +1265,11 @@
             "uid": "CLOUDWATCH"
           },
           "dimensions": {
-            "DBInstanceIdentifier": "${db_cluster_id}-1"
+            "DBInstanceIdentifier": "$db_cluster_id-1"
           },
           "expression": "",
           "id": "",
-          "label": "${db_cluster_id}-1",
+          "label": "{{DBInstanceIdentifier}}",
           "logGroups": [],
           "matchExact": true,
           "metricEditorMode": 0,
@@ -1457,11 +1457,11 @@
             "uid": "CLOUDWATCH"
           },
           "dimensions": {
-            "DBInstanceIdentifier": "${db_cluster_id}-0"
+            "DBInstanceIdentifier": "$db_cluster_id-0"
           },
           "expression": "",
           "id": "",
-          "label": "${db_cluster_id}-0",
+          "label": "{{DBInstanceIdentifier}}",
           "logGroups": [],
           "matchExact": true,
           "metricEditorMode": 0,
@@ -1481,11 +1481,11 @@
             "uid": "CLOUDWATCH"
           },
           "dimensions": {
-            "DBInstanceIdentifier": "${db_cluster_id}-1"
+            "DBInstanceIdentifier": "$db_cluster_id-1"
           },
           "expression": "",
           "id": "",
-          "label": "${db_cluster_id}-1",
+          "label": "{{DBInstanceIdentifier}}",
           "logGroups": [],
           "matchExact": true,
           "metricEditorMode": 0,
