@@ -129,9 +129,9 @@ locals {
       postgres_aurora_instance_type       = "db.r5.8xlarge"
       postgres_aurora_instance_type_ev    = "db.r5.4xlarge"
       postgres_aurora_serverless          = {
-        sirsi         = { enabled = true, min_acu = 2, max_acu = 128, instance_count = 2, provisioned_instance_count = 2 }
-        ev            = { enabled = true, min_acu = 1, max_acu = 64, instance_count = 2, provisioned_instance_count = 2 }
-        find_a_tender = { enabled = true, min_acu = 2, max_acu = 128, instance_count = 2, provisioned_instance_count = 2 }
+        sirsi         = { enabled = true, min_acu = 2, max_acu = 128, instance_count = 2, provisioned_instance_count = 0 }
+        ev            = { enabled = true, min_acu = 1, max_acu = 64, instance_count = 2, provisioned_instance_count = 0 }
+        find_a_tender = { enabled = true, min_acu = 2, max_acu = 128, instance_count = 2, provisioned_instance_count = 0 }
       }
       private_subnets = [
         "10.${local.cidr_b_staging}.101.0/24",
