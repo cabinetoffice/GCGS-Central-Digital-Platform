@@ -401,6 +401,12 @@
                     <div class="govuk-section-break govuk-section-break--visible govuk-section-break--m"></div>
                 }
             </authorize>
+
+            <authorize scope="@OrgScopeRequirement.Admin">
+                <h3 class="govuk-heading-s govuk-!-margin-bottom-3">
+                    <a class="govuk-link" href="https://platform.cdp.codatplat.com/admin/ApplicationRegistry">@StaticTextResource.Organisation_ManageApplications</a>
+                </h3>
+            </authorize>
         </fieldset>
     </div>
 </div>
