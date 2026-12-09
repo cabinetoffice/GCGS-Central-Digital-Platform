@@ -401,6 +401,15 @@
                     <div class="govuk-section-break govuk-section-break--visible govuk-section-break--m"></div>
                 }
             </authorize>
+
+            @if (Model.ManageApplicationsUrl != null)
+            {
+                <authorize scope="@OrgScopeRequirement.Admin">
+                    <h3 class="govuk-heading-s govuk-!-margin-bottom-3">
+                        <a class="govuk-link" href="@Model.ManageApplicationsUrl">@StaticTextResource.Organisation_ManageApplications</a>
+                    </h3>
+                </authorize>
+            }
         </fieldset>
     </div>
 </div>

@@ -3,6 +3,7 @@ using CO.CDP.OrganisationApp.Constants;
 using CO.CDP.OrganisationApp.Pages.Organisation;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Microsoft.FeatureManagement;
 using Moq;
 using DevolvedRegulation = CO.CDP.Organisation.WebApiClient.DevolvedRegulation;
@@ -20,10 +21,35 @@ public class OrganisationOverviewTest
     public OrganisationOverviewTest()
     {
         _organisationClientMock = new Mock<IOrganisationClient>();
-        _model = new OrganisationOverviewModel(
+        _model = CreateModel(new Dictionary<string, string?>
+        {
+            [ApplicationRegistryLinks.WebAdminUrlKey] = "https://platform.cdp.codatplat.com/admin/ApplicationRegistry"
+        });
+    }
+
+    private OrganisationOverviewModel CreateModel(Dictionary<string, string?> settings) =>
+        new(
             _organisationClientMock.Object,
             _pponClient.Object,
-            _featureManagerMock.Object);
+            _featureManagerMock.Object,
+            new ConfigurationBuilder().AddInMemoryCollection(settings).Build());
+
+    [Fact]
+    public void ManageApplicationsUrl_IsReadFromWebAdminUrlConfiguration()
+    {
+        _model.ManageApplicationsUrl.Should().Be("https://platform.cdp.codatplat.com/admin/ApplicationRegistry");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("not-a-url")]
+    [InlineData("javascript:alert(1)")]
+    public void ManageApplicationsUrl_IsNull_WhenWebAdminUrlMissingOrInvalid(string? value)
+    {
+        var model = CreateModel(new Dictionary<string, string?> { [ApplicationRegistryLinks.WebAdminUrlKey] = value });
+
+        model.ManageApplicationsUrl.Should().BeNull();
     }
 
     [Fact]

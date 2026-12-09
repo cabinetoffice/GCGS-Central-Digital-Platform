@@ -1992,6 +1992,9 @@
   <data name="Organisation_IfYouNeedTo" xml:space="preserve">
     <value>Os bydd angen, gallwch wneud y canlynol:</value>
   </data>
+  <data name="Organisation_ManageApplications" xml:space="preserve">
+    <value>Rheoli Cymwysiadau</value>
+  </data>
   <data name="Organisation_ManageUsers" xml:space="preserve">
     <value>Rheoli defnyddwyr</value>
   </data>

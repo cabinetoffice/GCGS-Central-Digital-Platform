@@ -227,6 +227,34 @@ public class AuthorizationTests
         responseBody.Should().NotContain("Users");
     }
 
+    private const string ManageApplicationsLink =
+        "href=\"https://platform.cdp.codatplat.com/admin/ApplicationRegistry\">Manage Applications</a>";
+
+    [Fact]
+    public async Task TestCanSeeManageApplicationsLinkOnOrganisationPage_WhenUserIsAdmin()
+    {
+        var httpClient = BuildHttpClient([OrganisationPersonScopes.Admin, OrganisationPersonScopes.Viewer], []);
+
+        var response = await httpClient.GetAsync($"/organisation/{OrganisationId}");
+        var responseBody = await response.Content.ReadAsStringAsync();
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        responseBody.Should().Contain(ManageApplicationsLink);
+    }
+
+    [Fact]
+    public async Task TestCannotSeeManageApplicationsLinkOnOrganisationPage_WhenUserIsEditor()
+    {
+        var httpClient = BuildHttpClient([OrganisationPersonScopes.Editor], []);
+
+        var response = await httpClient.GetAsync($"/organisation/{OrganisationId}");
+        var responseBody = await response.Content.ReadAsStringAsync();
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        responseBody.Should().Contain("Organisation details");
+        responseBody.Should().NotContain("Manage Applications");
+    }
+
     public static IEnumerable<object[]> SupportAdminAccessTestCases()
     {
         yield return new object[] { $"/organisation/{OrganisationId}", new[] { "Organisation name", "Organisation identifier", "Organisation email", "Complete supplier information" }, new[] { "Users" }, HttpStatusCode.OK };

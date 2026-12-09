@@ -14,8 +14,14 @@ using OrganisationWebApiClient = CO.CDP.Organisation.WebApiClient;
 namespace CO.CDP.OrganisationApp.Pages.Organisation;
 
 [Authorize(Policy = OrgScopeRequirement.Viewer)]
-public class OrganisationOverviewModel(IOrganisationClient organisationClient, IPponClient pponClient, IFeatureManager featureManager) : PageModel
+public class OrganisationOverviewModel(
+    IOrganisationClient organisationClient,
+    IPponClient pponClient,
+    IFeatureManager featureManager,
+    IConfiguration configuration) : PageModel
 {
+    public string? ManageApplicationsUrl { get; } = ApplicationRegistryLinks.BuildAdmin(configuration);
+
     public OrganisationWebApiClient.Organisation? OrganisationDetails { get; set; }
 
     public ICollection<IdentifierRegistries>? IdentifierRegistriesDetails { get; set; }
