@@ -13,7 +13,7 @@ module "cluster_find_a_tender" {
   instance_type                = var.aurora_postgres_instance_type
   monitoring_interval          = local.is_production ? 30 : 0
   monitoring_role_arn          = local.is_production ? var.role_rds_cloudwatch_arn : ""
-  performance_insights_enabled = local.is_production
+  performance_insights_enabled = local.is_production || var.aurora_postgres_serverless_enabled_find_a_tender
   private_subnet_ids           = var.private_subnet_ids
   role_terraform_arn           = var.role_terraform_arn
   serverless_v2_enabled        = var.aurora_postgres_serverless_enabled_find_a_tender
