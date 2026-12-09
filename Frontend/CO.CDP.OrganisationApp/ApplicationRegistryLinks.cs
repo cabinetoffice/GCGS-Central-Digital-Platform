@@ -9,6 +9,22 @@ namespace CO.CDP.OrganisationApp;
 public static class ApplicationRegistryLinks
 {
     public const string WebUrlKey = "ApplicationRegistry:WebUrl";
+    public const string WebAdminUrlKey = "ApplicationRegistry:WebAdminUrl";
+
+    /// <summary>
+    /// The registry admin URL where organisation admins manage applications; null when it is
+    /// not configured or is not an absolute http(s) URL.
+    /// </summary>
+    public static string? BuildAdmin(IConfiguration configuration)
+    {
+        var adminUrl = configuration[WebAdminUrlKey];
+        return IsHttpUrl(adminUrl) ? adminUrl : null;
+    }
+
+    private static bool IsHttpUrl(string? value) =>
+        !string.IsNullOrWhiteSpace(value) &&
+        Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
+        (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
 
     /// <summary>
     /// The registry landing URL, optionally pinned to a CDP organisation; null when the
@@ -18,14 +34,12 @@ public static class ApplicationRegistryLinks
     public static string? Build(IConfiguration configuration, Guid? organisationId = null)
     {
         var baseUrl = configuration[WebUrlKey];
-        if (string.IsNullOrWhiteSpace(baseUrl) ||
-            !Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri) ||
-            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+        if (!IsHttpUrl(baseUrl))
         {
             return null;
         }
 
-        var url = baseUrl.TrimEnd('/') + "/";
+        var url = baseUrl!.TrimEnd('/') + "/";
         return organisationId is { } id ? $"{url}?cdp_organisation_id={id}" : url;
     }
 }

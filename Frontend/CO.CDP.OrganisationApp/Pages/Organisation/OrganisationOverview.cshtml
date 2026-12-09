@@ -402,11 +402,14 @@
                 }
             </authorize>
 
-            <authorize scope="@OrgScopeRequirement.Admin">
-                <h3 class="govuk-heading-s govuk-!-margin-bottom-3">
-                    <a class="govuk-link" href="https://platform.cdp.codatplat.com/admin/ApplicationRegistry">@StaticTextResource.Organisation_ManageApplications</a>
-                </h3>
-            </authorize>
+            @if (Model.ManageApplicationsUrl != null)
+            {
+                <authorize scope="@OrgScopeRequirement.Admin">
+                    <h3 class="govuk-heading-s govuk-!-margin-bottom-3">
+                        <a class="govuk-link" href="@Model.ManageApplicationsUrl">@StaticTextResource.Organisation_ManageApplications</a>
+                    </h3>
+                </authorize>
+            }
         </fieldset>
     </div>
 </div>
